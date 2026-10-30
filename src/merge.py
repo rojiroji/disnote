@@ -106,8 +106,9 @@ def main(input_files, arg_files):
     whispermodelname = common.getWhisperModel()
     # 全候補で共有し、読み候補の形態素解析に使う
     tokenizer = Tokenizer()
-    # 単語辞書（現状はソースと同じフォルダ固定。後で引数指定にする予定）
-    word_dict = loadWordDictionary(DICTIONARY_FILE)
+    # 単語辞書（--dictionaries で指定。未指定ならソースと同じフォルダの既定ファイル）
+    dictionary_files = common.getSysArgs().dictionaries or [DICTIONARY_FILE]
+    word_dict = loadWordDictionaries(dictionary_files)
 
     resultMap = dict()
     for input_file in input_files:
@@ -364,6 +365,14 @@ def isJoinedToPrevious(prev_pos, pos):
 def toHiragana(text, tokenizer):
     # 形態素ごとの読みをつなぎ、ひらがなに変換する
     return "".join(reading for _, reading, _ in tokenizeWithReading(text, tokenizer))
+
+
+def loadWordDictionaries(dictionary_files):
+    # 複数の単語辞書を読み込んで統合する。同じ読みがあれば、後に指定した辞書を優先する
+    word_dict = {}
+    for dictionary_file in dictionary_files:
+        word_dict.update(loadWordDictionary(dictionary_file))
+    return word_dict
 
 
 def loadWordDictionary(dictionary_file):

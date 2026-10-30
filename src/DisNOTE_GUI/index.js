@@ -445,6 +445,20 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel) => {
   args.push("--whispermodel", whispermodel);
   config.whispermodel = whispermodel;
 
+  // 単語辞書（カレントディレクトリのdictフォルダ内のCSVすべて）
+  const dictDir = path.join(process.cwd(), "dict");
+  try {
+    const dictFiles = fs.readdirSync(dictDir)
+      .filter(name => path.extname(name).toLowerCase() === ".csv")
+      .sort()
+      .map(name => path.join(dictDir, name));
+    if (dictFiles.length > 0) {
+      args.push("--dictionaries", ...dictFiles);
+    }
+  } catch (err) {
+    ; // dictフォルダがない場合は辞書なし
+  }
+
   // キャンセルファイルのpath
   args.push("--cancelfilepath", cancelFilePath);
   try {

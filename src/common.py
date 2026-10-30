@@ -82,6 +82,7 @@ parser.add_argument(
     "--cancelfilepath"
 ) # キャンセルファイルのパス
 parser.add_argument("--files", nargs="*", required=True)  # ファイル
+parser.add_argument("--dictionaries", nargs="*", default=[])  # 単語辞書ファイル（複数指定可）
 args = parser.parse_args()
 
 # キャンセルファイルのパス
