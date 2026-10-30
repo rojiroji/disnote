@@ -471,7 +471,10 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel) => {
   project.recognize_options = { "whispermodel": whispermodel }
   writeProjects(); // 更新したのでプロジェクトリスト出力
 
-  childProcess = spawn(env.engine, args, { encoding: env.encoding }); // エンジンのサブプロセスを起動
+  // Node.js 18.20.2 / 20.12.2 以降(Electron新版)では、shellなしで .bat を直接spawnするとEINVALになるため、cmd.exe経由で起動する
+  const quoteArg = (arg) => '"' + String(arg).replace(/"/g, '""') + '"';
+  const cmdLine = '"' + [env.engine].concat(args).map(quoteArg).join(" ") + '"';
+  childProcess = spawn("cmd.exe", ["/d", "/s", "/c", cmdLine], { encoding: env.encoding, windowsVerbatimArguments: true }); // エンジンのサブプロセスを起動
   let recfiles = [];
   let multitracks = false;
 
