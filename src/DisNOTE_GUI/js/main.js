@@ -1,6 +1,8 @@
 let rec_canceled = false; // キャンセルした
+let dictionarySaving = false;
 
 $(function () {
+  $("#recognize_tabs").tabs({ heightStyle: "auto" });
   let url = new URL(window.location.href);
   let params = url.searchParams;
   const newVersion = params.get("newVersion");
@@ -21,13 +23,23 @@ $(function () {
           const whispermodel = $("#whispermodel").val();
           $("#start_recognize").prop("disabled", true);//二度押し防止 
           $("#cancel_recognize").prop("disabled", true);//二度押し防止 
+          $("#dictionary_list input").prop("disabled", true);
           $("#recognize_initialized").text("音声認識の準備中…（しばらくお待ちください）");
 
           rec_progress = {}; // 進捗リセット
           rec_process_running = true; // プロセス起動中のフラグを立てる
-          window.api.recognizeProject(projectid, whispermodel); // 認識開始
           updateCuiProgress("音声認識準備中");
           $("body").css("cursor", "wait"); // カーソルを待ち状態に
+          try {
+            await window.api.recognizeProject(projectid, whispermodel); // 認識開始
+          } catch (err) {
+            console.error(err);
+            alert("音声認識を開始できませんでした。辞書フォルダとログを確認してください。");
+            rec_process_running = false;
+            $("#start_recognize, #cancel_recognize, #dictionary_list input").prop("disabled", false);
+            $("#recognize_initialized").text("");
+            $("body").css("cursor", "auto");
+          }
         }
       },
       {
@@ -39,6 +51,7 @@ $(function () {
       },
     ],
     open: function () { dialogToCenter($(this)); },
+    beforeClose: function () { return !dictionarySaving; },
     close: function () { $("body").css("cursor", "auto"); }, // カーソルを元に戻す
     width: "500",
   });
@@ -65,6 +78,8 @@ $(function () {
 
   $("#whispermodel").change(function () { // エンジンを選択し直したら警告表示を更新
     updateRecognizeWarning();
+    $("#recognize_tabs").tabs("refresh");
+    dialogToCenter($("#recognize"));
   });
 });
 
@@ -177,13 +192,52 @@ document.addEventListener('drop', async (e) => {
 let projectid;
 let currentProject = null; // 認識ダイアログを開いているプロジェクトの情報
 async function openRecognizeDialog(id) {
+  let dictionaries;
+  try {
+    dictionaries = await window.api.getDictionaries(id);
+  } catch (err) {
+    console.error(err);
+    alert("辞書フォルダを読み込めませんでした。ログを確認してください。");
+    return;
+  }
   projectid = id;
   currentProject = await window.api.getProject(id);
+  const list = document.querySelector("#dictionary_list");
+  list.replaceChildren();
+  if (dictionaries.length === 0) {
+    list.textContent = "dictフォルダにCSVファイルがありません。";
+  }
+  for (const dictionary of dictionaries) {
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = dictionary.enabled;
+    checkbox.addEventListener("change", async () => {
+      dictionarySaving = true;
+      $("#dictionary_list input, #start_recognize, #cancel_recognize").prop("disabled", true);
+      try {
+        await window.api.setDictionaryEnabled(id, dictionary.name, checkbox.checked);
+      } catch (err) {
+        console.error(err);
+        checkbox.checked = !checkbox.checked;
+        alert("辞書設定を保存できませんでした。ログを確認してください。");
+      } finally {
+        dictionarySaving = false;
+        $("#dictionary_list input, #start_recognize, #cancel_recognize").prop("disabled", false);
+      }
+    });
+    label.append(checkbox, document.createTextNode(dictionary.name));
+    const row = document.createElement("div");
+    row.append(label);
+    list.append(row);
+  }
   $("#recognize").dialog("open");
-  $("#start_recognize").prop("disabled", false); // ボタンを復活させる
+  $("#start_recognize, #dictionary_list input").prop("disabled", false); // ボタンを復活させる
   $("#cancel_recognize").prop("disabled", false);// ボタンを復活させる          
   $("#recognize_initialized").text("　");
   updateRecognizeWarning();
+  $("#recognize_tabs").tabs("refresh");
+  dialogToCenter($("#recognize"));
 }
 
 /**
@@ -378,7 +432,7 @@ function engineStderr(outputLine) {
 function engineClose(code) {
   console.log("engine exit code=" + code);
   $("#progress_button").text("閉じる").prop("disabled", false); // ただの閉じるボタンにする
-  $("#start_recognize").prop("disabled", false); // ボタンを復活させる
+  $("#start_recognize, #dictionary_list input").prop("disabled", false); // ボタンを復活させる
   $("#cancel_recognize").prop("disabled", false);// ボタンを復活させる 
   $("body").css("cursor", "auto"); // カーソルを戻す
 

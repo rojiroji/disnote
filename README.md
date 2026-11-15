@@ -14,6 +14,9 @@ PATHを通した先に[ffmpeg](https://ffmpeg.org/)を配置しておくこと�
 * [ニコ動](https://www.nicovideo.jp/watch/sm40607027)
 * [Youtube](https://www.youtube.com/watch?v=D29kyC-2mNk)
 
+# GUIの単語辞書
+音声認識画面の「辞書」タブで、GUIのカレントディレクトリにある `dict` フォルダ内のCSVファイルを選択できます。新しい辞書は初期状態で有効です。設定はチェック変更時にプロジェクトごとに保存され、すべて無効にすると辞書を使用しません。
+
 # フリーソフトとして
 プログラミングの知識がない人向けに、PyInstallerでバイナリにしたものをWindows用フリーソフトとして公開している。
 

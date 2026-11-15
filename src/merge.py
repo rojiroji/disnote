@@ -107,7 +107,9 @@ def main(input_files, arg_files):
     # 全候補で共有し、読み候補の形態素解析に使う
     tokenizer = Tokenizer()
     # 単語辞書（--dictionaries で指定。未指定ならソースと同じフォルダの既定ファイル）
-    dictionary_files = common.getSysArgs().dictionaries or [DICTIONARY_FILE]
+    dictionary_files = common.getSysArgs().dictionaries
+    if dictionary_files is None:
+        dictionary_files = [DICTIONARY_FILE]
     word_dict = loadWordDictionaries(dictionary_files)
 
     resultMap = dict()

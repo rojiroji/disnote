@@ -422,6 +422,60 @@ function getProject(filePaths) {
   return null;
 }
 
+function getDictionaryFiles() {
+  const dictDir = path.join(process.cwd(), "dict");
+  let names;
+  try {
+    names = fs.readdirSync(dictDir);
+  } catch (err) {
+    if (err.code === "ENOENT") {
+      return [];
+    }
+    logger.error(err);
+    throw err;
+  }
+  try {
+    return names
+      .filter(name => path.extname(name).toLowerCase() === ".csv")
+      .filter(name => fs.statSync(path.join(dictDir, name)).isFile())
+      .sort();
+  } catch (err) {
+    logger.error(err);
+    throw err;
+  }
+}
+
+ipcMain.handle('getDictionaries', (event, projectId) => {
+  const project = projects.find(project => project.id == projectId);
+  if (!project) {
+    throw new Error("プロジェクトが見つかりません");
+  }
+  const disabled = project.disabled_dictionaries || [];
+  return getDictionaryFiles().map(name => ({ name, enabled: !disabled.includes(name) }));
+});
+
+ipcMain.handle('setDictionaryEnabled', (event, projectId, name, enabled) => {
+  const project = projects.find(project => project.id == projectId);
+  if (!project || typeof enabled !== "boolean" || !getDictionaryFiles().includes(name)) {
+    throw new Error("辞書設定が不正です");
+  }
+  const previous = project.disabled_dictionaries;
+  const disabled = new Set(previous || []);
+  if (enabled) {
+    disabled.delete(name);
+  } else {
+    disabled.add(name);
+  }
+  project.disabled_dictionaries = Array.from(disabled);
+  try {
+    fs.writeFileSync(projectsFilePath, JSON.stringify(projects, null, 4));
+  } catch (err) {
+    project.disabled_dictionaries = previous;
+    logger.error(err);
+    throw err;
+  }
+});
+
 /**
  * プロジェクトの音声認識ボタンを押下 → 音声認識開始
  * js/main.js        reloadProjects -> editbutton.addEventListener('click',' ...
@@ -445,19 +499,13 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel) => {
   args.push("--whispermodel", whispermodel);
   config.whispermodel = whispermodel;
 
-  // 単語辞書（カレントディレクトリのdictフォルダ内のCSVすべて）
+  // 単語辞書（無効化されていないCSV）
   const dictDir = path.join(process.cwd(), "dict");
-  try {
-    const dictFiles = fs.readdirSync(dictDir)
-      .filter(name => path.extname(name).toLowerCase() === ".csv")
-      .sort()
-      .map(name => path.join(dictDir, name));
-    if (dictFiles.length > 0) {
-      args.push("--dictionaries", ...dictFiles);
-    }
-  } catch (err) {
-    ; // dictフォルダがない場合は辞書なし
-  }
+  const disabled = project.disabled_dictionaries || [];
+  const dictFiles = getDictionaryFiles()
+    .filter(name => !disabled.includes(name))
+    .map(name => path.join(dictDir, name));
+  args.push("--dictionaries", ...dictFiles);
 
   // キャンセルファイルのpath
   args.push("--cancelfilepath", cancelFilePath);
