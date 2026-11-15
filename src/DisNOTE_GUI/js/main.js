@@ -288,18 +288,26 @@ function checkedAudioFiles(tableHtml) {
 // 音声ファイルの進捗テーブルの更新
 function updateAudioFileProgress(info) {
   const index = info.index;
-
-  let progress = 0;
-  if (info.max) {
-    progress = 100 * info.progress / info.max;
+  const stages = [
+    { name: "setAudioFileInfo", start: 0, weight: 0, label: "準備中(1/4)" },
+    { name: "seg", start: 0, weight: 80, label: "音声認識中(2/4)" },
+    { name: "conv_audio", start: 80, weight: 20, label: "音声変換中(3/4)" },
+    { name: "fihished", start: 100, weight: 0, label: "完了(4/4)" }
+  ];
+  const new_stage_id = stages.findIndex(stage => stage.name === info.stage);
+  if (new_stage_id < 0) {
+    console.error("不明な進捗ステージ:", info.stage);
+    return;
   }
+  const progress = info.max > 0 && Number.isFinite(Number(info.progress))
+    ? Math.max(0, Math.min(1, info.progress / info.max))
+    : 0;
 
   /**
    * rec_progressのフォーマット
    * rec_progress[index] = { // 音声ファイルごとの配列
    *    "progress" : { // ステージごとの進捗
-   *       "setAudioFileInfo" : "100",
-   *       "seg" : "50"
+   *       "seg" : 0.5
    *    },
    *    "stage" : "seg" // 現在のステージ
    * }
@@ -310,42 +318,27 @@ function updateAudioFileProgress(info) {
     rec_progress[index]["progress"] = {};
   }
   // ステージが後であれば更新
-  const stages = ["setAudioFileInfo", "seg", "conv_audio", "fihished"];
-  const current_stage_id = findIndexInArray(stages, rec_progress[index]["stage"]);
-  const new_stage_id = findIndexInArray(stages, info.stage);
+  const current_stage_id = stages.findIndex(stage => stage.name === rec_progress[index]["stage"]);
+  if (new_stage_id < current_stage_id) {
+    return;
+  }
   if (current_stage_id < new_stage_id) {
     rec_progress[index]["stage"] = info.stage;
   }
 
-  //ステージごとの進捗を更新
-  if (rec_progress[index]["progress"][info.stage] > progress) {
-    // 現在保持している進捗がundefinedの場合と、現在保持している進捗の方が先に進んでいたら何もしない
-  } else {
-    rec_progress[index]["progress"][info.stage] = progress;
-  }
+  // ステージ内の進捗も巻き戻らないようにする
+  const stage_progress = rec_progress[index]["progress"];
+  stage_progress[info.stage] = Math.max(stage_progress[info.stage] || 0, progress);
+  const stage = stages[new_stage_id];
+  const overall_progress = stage.start + stage.weight * stage_progress[info.stage];
 
-  // 現在のステージを表示
-  document.querySelector(`#stage_${index}`).innerHTML = {
-    "setAudioFileInfo": "準備中(1/4)", "seg": "音声認識中(2/4)",
-    "conv_audio": "音声変換中(3/4)", "fihished": "完了(4/4)"
-  }[rec_progress[index]["stage"]];
+  document.querySelector(`#stage_${index}`).innerHTML = stage.label;
 
-  // 現在のステージの進捗を表示
-  document.querySelector(`#progress_main_${index}`).value =
-    rec_progress[index]["progress"][info.stage];
+  // 音声認識に全体の80%、音声変換に残りの20%を割り当てる
+  document.querySelector(`#progress_main_${index}`).value = overall_progress;
   document.querySelector(`#percent_main_${index}`).innerText =
-    rec_progress[index]["progress"][info.stage].toFixed(1) + "%";
+    overall_progress.toFixed(1) + "%";
   console.log(rec_progress);
-}
-
-// 文字列の配列からindexを返す
-function findIndexInArray(arr, target) {
-  for (let i = 0; i < arr.length; i++) {
-    if (arr[i] === target) {
-      return i; // 文字列が見つかった場合、そのインデックスを返す
-    }
-  }
-  return -1; // 文字列が見つからなかった場合、-1を返す
 }
 
 /**

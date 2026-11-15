@@ -4,6 +4,7 @@ import csv
 import codecs
 import common
 import time
+import math
 import torch
 from faster_whisper import WhisperModel
 
@@ -83,6 +84,7 @@ def main(input_file):
     # 一定時間ごとに分割
     index = progress
     split_len = common.getSegTmpAudioLength()
+    total_chunks = math.ceil(duration / split_len)
     start_time = split_len * index
     tmp_audio_file = "log/tmp.flac"  # 一時ファイル（面倒なので消さない）
 
@@ -116,14 +118,14 @@ def main(input_file):
 
         while start_time < duration:
             logger.info(
-                "　無音解析処理中… {} {}/{}".format(base, index + 1, int(duration / split_len) + 1)
+                "　無音解析処理中… {} {}/{}".format(base, index + 1, total_chunks)
             )
             common.logForGui(
                 logger,
                 "seg",
                 input_file,
                 progress=index,
-                max=int(duration / split_len),
+                max=total_chunks,
             )
 
             end_time = min(start_time + split_len, duration)
