@@ -502,9 +502,8 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel) => {
   // 単語辞書（無効化されていないCSV）
   const dictDir = path.join(process.cwd(), "dict");
   const disabled = project.disabled_dictionaries || [];
-  const dictFiles = getDictionaryFiles()
-    .filter(name => !disabled.includes(name))
-    .map(name => path.join(dictDir, name));
+  const dictionaryNames = getDictionaryFiles().filter(name => !disabled.includes(name));
+  const dictFiles = dictionaryNames.map(name => path.join(dictDir, name));
   args.push("--dictionaries", ...dictFiles);
 
   // キャンセルファイルのpath
@@ -516,7 +515,7 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel) => {
   }
 
   // projectの前回認識設定を記録
-  project.recognize_options = { "whispermodel": whispermodel }
+  project.recognize_options = { ...project.recognize_options, "whispermodel": whispermodel }
   writeProjects(); // 更新したのでプロジェクトリスト出力
 
   // Node.js 18.20.2 / 20.12.2 以降(Electron新版)では、shellなしで .bat を直接spawnするとEINVALになるため、cmd.exe経由で起動する
@@ -631,6 +630,7 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel) => {
         project.result = info.result;
         project.recognized_time = timeToLocalString(new Date()); // 認識結果登録
         project.recognized_version = currentVersion; // 認識時のDisNOTEバージョンを記録
+        project.recognize_options.dictionaries = dictionaryNames;
         writeProjects(); // 更新したのでプロジェクトリスト出力
         mainWindow.webContents.send('rewriteProjectInfo', project);
         break;
