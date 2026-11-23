@@ -2,7 +2,7 @@
 <html lang="ja">
 
 <head>
-	<meta charset="Shift-JIS">
+	<meta charset="UTF-8">
 	<title>DisNOTE</title>
 	<link href="htmlfiles/main.css" rel="stylesheet">
 	<link href="htmlfiles/jquery-ui.css" rel="stylesheet">
@@ -22,52 +22,52 @@
 			console.log("existsYmm4TemplateProjectFile=" + existsYmm4TemplateProjectFile);
 
 
-			if (isElectron) { // electron‚©‚ç‹N“®‚µ‚½ê‡
-				/* callback“o˜^ */
-				window.api.on("apiSaveEditNotify", saveEdit); // Ctrl+S‚ÌƒCƒxƒ“ƒg
-				window.api.on("apiLoadEditData", (arg) => { // htmlƒtƒ@ƒCƒ‹“Ç‚İ‚İŠ®—¹ƒCƒxƒ“ƒg
-					loadEditFile(arg); // arg‚É•ÒWƒf[ƒ^‚ª“ü‚Á‚Ä‚¢‚éB“Ç‚İ‚İB
+			if (isElectron) { // electronã‹ã‚‰èµ·å‹•ã—ãŸå ´åˆ
+				/* callbackç™»éŒ² */
+				window.api.on("apiSaveEditNotify", saveEdit); // Ctrl+Sã®ã‚¤ãƒ™ãƒ³ãƒˆ
+				window.api.on("apiLoadEditData", (arg) => { // htmlãƒ•ã‚¡ã‚¤ãƒ«èª­ã¿è¾¼ã¿å®Œäº†ã‚¤ãƒ™ãƒ³ãƒˆ
+					loadEditFile(arg); // argã«ç·¨é›†ãƒ‡ãƒ¼ã‚¿ãŒå…¥ã£ã¦ã„ã‚‹ã€‚èª­ã¿è¾¼ã¿ã€‚
 				});
 
 				if (existsYmm4TemplateProjectFile) {
-					// ‚ä‚Á‚­‚èMovieMaker4ƒvƒƒWƒFƒNƒgƒtƒ@ƒCƒ‹ ‚Ì•Û‘¶æ(=Œ»İ‚ÌƒtƒHƒ‹ƒ_)
-					const dir = window.location.pathname.replace(new RegExp("(?:\\\/+[^\\\/]*){0," + (1) + "}$"), "/"); // Œ»İ‚ÌƒtƒHƒ‹ƒ_‚ğæ“¾
-					$("#ymm4projectInfo").html(decodeURI(dir.substr(1)) + "<br>‚É•Û‘¶‚³‚ê‚Ü‚·");  // æ“ª‚É / ‚ª‚ ‚é‚Ì‚Åœ‚¢‚Ä‚©‚ç•\¦
+					// ã‚†ã£ãã‚ŠMovieMaker4ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆãƒ•ã‚¡ã‚¤ãƒ« ã®ä¿å­˜å…ˆ(=ç¾åœ¨ã®ãƒ•ã‚©ãƒ«ãƒ€)
+					const dir = window.location.pathname.replace(new RegExp("(?:\\\/+[^\\\/]*){0," + (1) + "}$"), "/"); // ç¾åœ¨ã®ãƒ•ã‚©ãƒ«ãƒ€ã‚’å–å¾—
+					$("#ymm4projectInfo").html(decodeURI(dir.substr(1)) + "<br>ã«ä¿å­˜ã•ã‚Œã¾ã™");  // å…ˆé ­ã« / ãŒã‚ã‚‹ã®ã§é™¤ã„ã¦ã‹ã‚‰è¡¨ç¤º
 				} else {
-					$("#ymm4projectInfo").html("<span style='color:red'>ymm4template\\template.ymmp ‚ğ—pˆÓ‚µ‚Ä‚­‚¾‚³‚¢</span>");
+					$("#ymm4projectInfo").html("<span style='color:red'>ymm4template\\template.ymmp ã‚’ç”¨æ„ã—ã¦ãã ã•ã„</span>");
 					$(".ymm4project").prop("disabled", true);
 				}
 
-				$(".blank").attr("target", ""); // target="_blank"‚¾‚Æelectron‚ªƒCƒxƒ“ƒg‚ğE‚Á‚Ä‚­‚ê‚È‚¢‚Ì‚Å•ÏX‚·‚é
-				$("#home").css("display", "block"); // ƒz[ƒ€‚É–ß‚éƒ{ƒ^ƒ“—LŒø
+				$(".blank").attr("target", ""); // target="_blank"ã ã¨electronãŒã‚¤ãƒ™ãƒ³ãƒˆã‚’æ‹¾ã£ã¦ãã‚Œãªã„ã®ã§å¤‰æ›´ã™ã‚‹
+				$("#home").css("display", "block"); // ãƒ›ãƒ¼ãƒ ã«æˆ»ã‚‹ãƒœã‚¿ãƒ³æœ‰åŠ¹
 			} else {
-				$("#ymm4projectInfo").html("<span style='color:red'>–{‹@”\‚ÍŠÇ—‰æ–Ê‚©‚ç‚Å‚È‚¢‚Æg—p‚Å‚«‚Ü‚¹‚ñ</span>");
+				$("#ymm4projectInfo").html("<span style='color:red'>æœ¬æ©Ÿèƒ½ã¯ç®¡ç†ç”»é¢ã‹ã‚‰ã§ãªã„ã¨ä½¿ç”¨ã§ãã¾ã›ã‚“</span>");
 				$(".ymm4project").prop("disabled", true);
 			}
 
-			$edittingtag = null; // •ÒW’†‚Ìhtmlƒ^ƒO
+			$edittingtag = null; // ç·¨é›†ä¸­ã®htmlã‚¿ã‚°
 			var editText = {};
 			var edited = false;
 			//var editFileName = "";
 
-			function setEdited(e) { // •ÒW’†‚©‚Ç‚¤‚©‚ğ•Û
+			function setEdited(e) { // ç·¨é›†ä¸­ã‹ã©ã†ã‹ã‚’ä¿æŒ
 				if (edited != e) {
 					edited = e;
 					if (isElectron) {
-						window.api.setEdited(edited); // electron‘¤‚Å•Û
+						window.api.setEdited(edited); // electronå´ã§ä¿æŒ
 					}
 				}
 			}
 
-			// ˜bÒ
+			// è©±è€…
 			var people = {};
 
-			var textBase = 5; // result‚Ì”z—ñ‚Ì’†‚Å–{•¶‚ª‚ ‚éêŠ
+			var textBase = 5; // resultã®é…åˆ—ã®ä¸­ã§æœ¬æ–‡ãŒã‚ã‚‹å ´æ‰€
 
 			$toptr = $($('#table').find('tr')[0]);
-			var toptr_top = $toptr.offset().top; // æ“ªtritheadj‚Ì•\¦ˆÊ’u
+			var toptr_top = $toptr.offset().top; // å…ˆé ­trï¼ˆtheadï¼‰ã®è¡¨ç¤ºä½ç½®
 
-			// w’è‚µ‚½<tr>‚ªã‚Ì’[‚É—ˆ‚é‚æ‚¤‚ÉƒXƒNƒ[ƒ‹
+			// æŒ‡å®šã—ãŸ<tr>ãŒä¸Šã®ç«¯ã«æ¥ã‚‹ã‚ˆã†ã«ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 			function scrollToTop($target, force) {
 				if (!$target) {
 					return;
@@ -78,7 +78,7 @@
 				}
 			}
 
-			// w’è‚µ‚½<tr>‚ª‰º‚Ì’[‚É•\¦‚³‚ê‚é‚æ‚¤‚ÉƒXƒNƒ[ƒ‹
+			// æŒ‡å®šã—ãŸ<tr>ãŒä¸‹ã®ç«¯ã«è¡¨ç¤ºã•ã‚Œã‚‹ã‚ˆã†ã«ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 			function scrollToBottom($target, force) {
 				var y = $target.offset().top + $target.height() + $("#foottable").height() + 35;
 				if (force || ($(window).scrollTop() + $(window).height() < y)) {
@@ -86,7 +86,7 @@
 				}
 			}
 
-			// ˜bÒ•\¦Ø‘Ö
+			// è©±è€…è¡¨ç¤ºåˆ‡æ›¿
 			function updateShowNameMode() {
 				$("#table th.name").css("display", $('#showname').prop('checked') ? "table-cell" : "none");
 				$("#table td.name").css("display", $('#showname').prop('checked') ? "table-cell" : "none");
@@ -96,30 +96,30 @@
 				saveConfig();
 			});
 
-			// s‚Ì•\¦/”ñ•\¦Ø‚è‘Ö‚¦(“Á’è˜bÒ)
+			// è¡Œã®è¡¨ç¤º/éè¡¨ç¤ºåˆ‡ã‚Šæ›¿ãˆ(ç‰¹å®šè©±è€…)
 			function updatePersonLineDisplay($person) {
 				var id = $person.attr("id");
 
-				if ($person.val() != "false") { // ˜bÒƒ`ƒFƒbƒN
-					if ($('#notext').prop('checked')) { // u”F¯‚Å‚«‚È‚©‚Á‚½s‚ğ•\¦vƒ`ƒFƒbƒN
+				if ($person.val() != "false") { // è©±è€…ãƒã‚§ãƒƒã‚¯
+					if ($('#notext').prop('checked')) { // ã€Œèªè­˜ã§ããªã‹ã£ãŸè¡Œã‚’è¡¨ç¤ºã€ãƒã‚§ãƒƒã‚¯
 						$(".textexists." + id).css("display", "table-row");
 						$(".notext." + id).css("display", "table-row");
-					} else { //u”F¯‚Å‚«‚È‚©‚Á‚½s‚ğ•\¦vƒ`ƒFƒbƒN‚³‚ê‚Ä‚È‚¢ Ë “Á’è‚Ì˜bÒ and notext‚Å‚È‚¢s‚¾‚¯•\¦
+					} else { //ã€Œèªè­˜ã§ããªã‹ã£ãŸè¡Œã‚’è¡¨ç¤ºã€ãƒã‚§ãƒƒã‚¯ã•ã‚Œã¦ãªã„ â‡’ ç‰¹å®šã®è©±è€… and notextã§ãªã„è¡Œã ã‘è¡¨ç¤º
 						$(".textexists." + id).css("display", "table-row");
 						$(".notext." + id).css("display", "none");
 					}
-				} else { // ˜bÒ”ñ•\¦
+				} else { // è©±è€…éè¡¨ç¤º
 					$(".textexists." + id).css("display", "none");
 					$(".notext." + id).css("display", "none");
 				}
 			}
 
-			// s‚Ì•\¦/”ñ•\¦Ø‚è‘Ö‚¦
+			// è¡Œã®è¡¨ç¤º/éè¡¨ç¤ºåˆ‡ã‚Šæ›¿ãˆ
 			function updateLineDisplay() {
 				$prevtr = undefined;
 				$toptr = undefined;
 
-				// ‚¢‚Ü‰æ–Ê‚Ìˆê”Ôã‚É•\¦‚³‚ê‚Ä‚¢‚étr‚ğ’T‚·i‚±‚Ìtr‚ª‰æ–Ê‚Ìˆê”Ôã‚É•\¦‚³‚ê‚é‚æ‚¤‚ÉƒXƒNƒ[ƒ‹ˆÊ’u‚ğ’²®‚·‚éj
+				// ã„ã¾ç”»é¢ã®ä¸€ç•ªä¸Šã«è¡¨ç¤ºã•ã‚Œã¦ã„ã‚‹trã‚’æ¢ã™ï¼ˆã“ã®trãŒç”»é¢ã®ä¸€ç•ªä¸Šã«è¡¨ç¤ºã•ã‚Œã‚‹ã‚ˆã†ã«ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ä½ç½®ã‚’èª¿æ•´ã™ã‚‹ï¼‰
 				$('#table').find('tr').each(function (index, element) {
 					if (!($(element).css('display') == "none")) { // $(element).hasClass("notext")
 						var t = $(element).offset().top - $(window).scrollTop();
@@ -133,7 +133,7 @@
 
 				var show = 0;
 				var total = 0;
-				// ˜bÒ‚²‚Æ‚Ì•\¦/”ñ•\¦İ’è
+				// è©±è€…ã”ã¨ã®è¡¨ç¤º/éè¡¨ç¤ºè¨­å®š
 				$(".person_input").each(function (index, element) {
 					updatePersonLineDisplay($(element));
 					total++;
@@ -142,26 +142,26 @@
 				$("#peoplecount").text("(" + show + "/" + total + ")");
 
 
-				// Œ³‚Ìtr‚ğæ“ª‚É•\¦‚·‚é‚æ‚¤‚ÉƒXƒNƒ[ƒ‹ˆÊ’u‚ğ’²®
+				// å…ƒã®trã‚’å…ˆé ­ã«è¡¨ç¤ºã™ã‚‹ã‚ˆã†ã«ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ä½ç½®ã‚’èª¿æ•´
 				scrollToTop($toptr, true);
 
-				// ÄŒŸõ
+				// å†æ¤œç´¢
 				search(true);
 
-				if ($("#projectsetting").dialog("isOpen")) { // ƒXƒNƒ[ƒ‹‚Å˜bÒ‘I‘ğƒEƒBƒ“ƒhƒE‚ª‰“‚­‚És‚Á‚Ä‚µ‚Ü‚¤‚±‚Æ‚ª‚ ‚é‚Ì‚ÅÄ•\¦
+				if ($("#projectsetting").dialog("isOpen")) { // ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ã§è©±è€…é¸æŠã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãŒé ãã«è¡Œã£ã¦ã—ã¾ã†ã“ã¨ãŒã‚ã‚‹ã®ã§å†è¡¨ç¤º
 					$("#projectsetting").dialog("close");
 					$("#projectsetting").dialog("open");
 				}
 
 			}
 
-			// ”F¯‚Å‚«‚È‚©‚Á‚½s‚ğ•\¦
+			// èªè­˜ã§ããªã‹ã£ãŸè¡Œã‚’è¡¨ç¤º
 			$("#notext").change(function () {
 				updateLineDisplay();
 				saveConfig();
 			});
 
-			// Ø‚è‘Ö‚¦
+			// æ™‚åˆ»åˆ‡ã‚Šæ›¿ãˆ
 			function updateTimeMode() {
 				if ($('#abstime').prop('checked')) {
 					$(".abstime").css("display", "inline");
@@ -176,12 +176,12 @@
 				saveConfig();
 			});
 
-			// ©“®Ä¶Ø‚è‘Ö‚¦iİ’è•Û‘¶‚Ì‚İj
+			// è‡ªå‹•å†ç”Ÿåˆ‡ã‚Šæ›¿ãˆï¼ˆè¨­å®šä¿å­˜ã®ã¿ï¼‰
 			$("#autoplay").change(function () {
 				saveConfig();
 			});
 
-			// s“à‚Ì•\¦‚·‚éŒó•â‚ğ•ÏX($tdF‘ÎÛsAcurrentFŒó•â‚Ì”Ô†)
+			// è¡Œå†…ã®è¡¨ç¤ºã™ã‚‹å€™è£œã‚’å¤‰æ›´($tdï¼šå¯¾è±¡è¡Œã€currentï¼šå€™è£œã®ç•ªå·)
 			function changeTextAbs($td, current) {
 				changeCurrentTd($td);
 				$target = $td.parent().data('textTd');
@@ -226,7 +226,7 @@
 				saveProjectSelection();
 			}
 
-			// s“à‚Ì•\¦‚·‚éŒó•â‚ğ•ÏX($tdF‘ÎÛsAdFŒó•â‚Ì•ÏX(+1 or -1))
+			// è¡Œå†…ã®è¡¨ç¤ºã™ã‚‹å€™è£œã‚’å¤‰æ›´($tdï¼šå¯¾è±¡è¡Œã€dï¼šå€™è£œã®å¤‰æ›´(+1 or -1))
 			function changeText($td, d) {
 				$target = $td.parent().data('textTd');
 
@@ -240,17 +240,17 @@
 
 			}
 
-			// ƒ~ƒŠ•b‚©‚çŠÔ•\‹L‚É•ÏŠ·
+			// ãƒŸãƒªç§’ã‹ã‚‰æ™‚é–“è¡¨è¨˜ã«å¤‰æ›
 			function getTimeStr(base, t) {
 				date = new Date(base.getTime() + t);
 				d = ('0' + date.getHours()).slice(-2) + ":" + ('0' + date.getMinutes()).slice(-2) + ":" + ('0' + date.getSeconds()).slice(-2);
 				return d;
 			}
 
-			// Œ»İ‘I‘ğ‚³‚ê‚Ä‚¢‚és
+			// ç¾åœ¨é¸æŠã•ã‚Œã¦ã„ã‚‹è¡Œ
 			$currentTd = undefined;
 
-			// $td‚ğ‘I‘ğ
+			// $tdã‚’é¸æŠ
 			function changeCurrentTd($td, seekOrgMedia = true) {
 				var isChange = true;
 				if (!$td) {
@@ -258,26 +258,26 @@
 				} else {
 					$td = $td.parent().data('playTd');
 					if (!$currentTd) {
-						$currentTd = $td; // –¢‘I‘ğ‚¾‚Á‚½ê‡
+						$currentTd = $td; // æœªé¸æŠã ã£ãŸå ´åˆ
 					} else if (!$td || $currentTd == $td) {
-						isChange = false; // •ÏX‚È‚µ‚Ìê‡
+						isChange = false; // å¤‰æ›´ãªã—ã®å ´åˆ
 					} else {
-						// ‘I‘ğÏ‚İ‚Å•ÏX‚µ‚½ê‡
+						// é¸æŠæ¸ˆã¿ã§å¤‰æ›´ã—ãŸå ´åˆ
 						if ($edittingtag) {
-							submitTdText($currentTd, $("#editting_input").val()); // •ÒW’†‚¾‚Á‚½‚ç”½‰f‚³‚¹‚é
+							submitTdText($currentTd, $("#editting_input").val()); // ç·¨é›†ä¸­ã ã£ãŸã‚‰åæ˜ ã•ã›ã‚‹
 						}
 						$currentTd = $td;
 					}
 				}
 
-				if (isChange || !$currentTd) { // ˆá‚¤td‚ğ‘I‚ñ‚¾ê‡‚ÍAŒ³‚Ì‘I‘ğ‚ğŠO‚·
+				if (isChange || !$currentTd) { // é•ã†tdã‚’é¸ã‚“ã å ´åˆã¯ã€å…ƒã®é¸æŠã‚’å¤–ã™
 					$(".current").removeClass('current');
 					editTdTextEnd();
 				} else {
 					return;
 				}
 
-				// Ä¶’†‚Ìs‚ÉF•t‚¯
+				// å†ç”Ÿä¸­ã®è¡Œã«è‰²ä»˜ã‘
 				if ($currentTd) {
 					$currentTd.parent().addClass('current');
 					//console.log(0 + $currentTd.parent().data('time'));
@@ -290,17 +290,17 @@
 				}
 			}
 
-			// Ÿ‚Ìs‚Ö(d=1),‘O‚Ìs‚Ö(d=-1)
+			// æ¬¡ã®è¡Œã¸(d=1),å‰ã®è¡Œã¸(d=-1)
 			function nextTd($td, d) {
 				if (!$td) { return; }
 				var next_id = $td.data('number');
 				$nextPlayTd = null;
 
-				do { // Ÿ‚Ìs‚ğ’T‚·i”ñ•\¦‚Ìê‡‚ÍƒXƒLƒbƒvj
+				do { // æ¬¡ã®è¡Œã‚’æ¢ã™ï¼ˆéè¡¨ç¤ºã®å ´åˆã¯ã‚¹ã‚­ãƒƒãƒ—ï¼‰
 					next_id += d;
 					$nextPlayTd = $("#play_" + next_id);
 
-					if ($nextPlayTd.length <= 0) { return null; } // ÅŒã‚Ü‚Åi‚ñ‚¾
+					if ($nextPlayTd.length <= 0) { return null; } // æœ€å¾Œã¾ã§é€²ã‚“ã 
 
 				} while ($nextPlayTd.parent().css('display') == "none")
 
@@ -308,32 +308,32 @@
 
 			}
 
-			// ‰¹ºÄ¶
+			// éŸ³å£°å†ç”Ÿ
 			function play($td) {
 				changeCurrentTd($td);
 
-				// ƒtƒ@ƒCƒ‹–¼İ’è
+				// ãƒ•ã‚¡ã‚¤ãƒ«åè¨­å®š
 				$("#sound").attr({ "src": $td.data('filename') });
-				// Ä¶
+				// å†ç”Ÿ
 				$("#sound")[0].play();
 			}
 
-			// Ä¶I—¹
+			// å†ç”Ÿçµ‚äº†
 			$("#sound").on("ended", function () {
-				if ($('#autoplay').prop('checked')) { // ˜A‘±Ä¶
-					$currentTd = nextTd($currentTd, +1); // Ÿ‚Ìs‚Ö
+				if ($('#autoplay').prop('checked')) { // é€£ç¶šå†ç”Ÿ
+					$currentTd = nextTd($currentTd, +1); // æ¬¡ã®è¡Œã¸
 
-					// Ÿ‚Ìs‚ğÄ¶
+					// æ¬¡ã®è¡Œã‚’å†ç”Ÿ
 					if ($currentTd) {
 						play($currentTd);
 
-						// ‰æ–ÊŠO‚Éo‚Ä‚¢‚½ê‡‚ÍƒXƒNƒ[ƒ‹
+						// ç”»é¢å¤–ã«å‡ºã¦ã„ãŸå ´åˆã¯ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 						scrollToBottom($nextPlayTd, false);
 					}
 				}
 			});
 
-			// 2‚Â‚Ì‰¹º‚ğ“¯‚ÉÄ¶‚Å‚«‚È‚¢‚æ‚¤‚É‚·‚é
+			// 2ã¤ã®éŸ³å£°ã‚’åŒæ™‚ã«å†ç”Ÿã§ããªã„ã‚ˆã†ã«ã™ã‚‹
 			$("#orgmedia").on("play", function () {
 				$("#sound")[0].pause();
 				$("#movie")[0].pause();
@@ -347,41 +347,41 @@
 				$("#sound")[0].pause();
 			});
 
-			// ƒIƒŠƒWƒiƒ‹‰¹Œ¹‚ÌŠÔ‚ª“®‚¢‚½‚Æ‚«‚ÉAcurrentTd‚ğˆÚ“®‚·‚é
+			// ã‚ªãƒªã‚¸ãƒŠãƒ«éŸ³æºã®æ™‚é–“ãŒå‹•ã„ãŸã¨ãã«ã€currentTdã‚’ç§»å‹•ã™ã‚‹
 			function changeCurrentTdByMedia($m) {
-				var t = $m[0].currentTime.toFixed(2); // Œ…”‚Ìˆá‚¢‚É‚æ‚è”’l‚Ì”äŠr‚ª‚¨‚©‚µ‚­‚È‚é‚±‚Æ‚ª‚ ‚é‚Ì‚ÅŒ…”‚ğ‘µ‚¦‚é
+				var t = $m[0].currentTime.toFixed(2); // æ¡æ•°ã®é•ã„ã«ã‚ˆã‚Šæ•°å€¤ã®æ¯”è¼ƒãŒãŠã‹ã—ããªã‚‹ã“ã¨ãŒã‚ã‚‹ã®ã§æ¡æ•°ã‚’æƒãˆã‚‹
 				if (mixedMediaIsMovie) {
-					$("#movieThumbnail")[0].currentTime = t; // “®‰æ‚ÌƒTƒ€ƒlƒCƒ‹‚ğ’Ç‚¢‚Â‚©‚¹‚é
+					$("#movieThumbnail")[0].currentTime = t; // å‹•ç”»ã®ã‚µãƒ ãƒã‚¤ãƒ«ã‚’è¿½ã„ã¤ã‹ã›ã‚‹
 				}
 
 				defaultCurrentTd();
-				var currentT = $currentTd.parent().data('time').toFixed(2); // Œ…”‚Ìˆá‚¢‚É‚æ‚è”’l‚Ì”äŠr‚ª‚¨‚©‚µ‚­‚È‚é‚±‚Æ‚ª‚ ‚é‚Ì‚ÅŒ…”‚ğ‘µ‚¦‚é
+				var currentT = $currentTd.parent().data('time').toFixed(2); // æ¡æ•°ã®é•ã„ã«ã‚ˆã‚Šæ•°å€¤ã®æ¯”è¼ƒãŒãŠã‹ã—ããªã‚‹ã“ã¨ãŒã‚ã‚‹ã®ã§æ¡æ•°ã‚’æƒãˆã‚‹
 
 				$targettd = undefined;
-				if (currentT < t) { // ƒIƒŠƒWƒiƒ‹‰¹Œ¹‚ÉcurrentTd‚ğ’Ç‚¢‚Â‚©‚¹‚é
+				if (currentT < t) { // ã‚ªãƒªã‚¸ãƒŠãƒ«éŸ³æºã«currentTdã‚’è¿½ã„ã¤ã‹ã›ã‚‹
 					$targettd = $currentTd;
 					do {
 						$tmptd = nextTd($targettd, 1);
 						if (!$tmptd) {
 							break;
 						}
-						if ($tmptd.parent().data('time') > t) { // ’Ç‚¢”²‚­’¼‘O‚Ü‚Åi‚ß‚é
+						if ($tmptd.parent().data('time') > t) { // è¿½ã„æŠœãç›´å‰ã¾ã§é€²ã‚ã‚‹
 							break;
 						}
 						$targettd = $tmptd;
 					} while ($targettd);
-				} else { // ƒIƒŠƒWƒiƒ‹‰¹Œ¹‚Ü‚ÅcurrentTd‚ğ–ß‚·
+				} else { // ã‚ªãƒªã‚¸ãƒŠãƒ«éŸ³æºã¾ã§currentTdã‚’æˆ»ã™
 					$targettd = $currentTd;
 					while ($targettd) {
-						if ($targettd.parent().data('time') <= t) { // ƒIƒŠƒWƒiƒ‹‰¹Œ¹‚Ì‘O‚Ü‚Å–ß‚é
+						if ($targettd.parent().data('time') <= t) { // ã‚ªãƒªã‚¸ãƒŠãƒ«éŸ³æºã®å‰ã¾ã§æˆ»ã‚‹
 							break;
 						}
 						$targettd = nextTd($targettd, -1);
 					}
 				}
 
-				if ($targettd && $targettd != $currentTd) { // currentTdˆÚ“®i0‚ÌˆÚ“®‚ğ‚³‚¹‚é‚Æ‚»‚±‚©‚ç‚Ü‚½ƒCƒxƒ“ƒg‚ª‘–‚é‚Ì‚Å‚»‚ê‚ğ–h‚®j
-					changeCurrentTd($targettd, false); // ƒV[ƒN‚µ‚È‚¢
+				if ($targettd && $targettd != $currentTd) { // currentTdç§»å‹•ï¼ˆ0ã®ç§»å‹•ã‚’ã•ã›ã‚‹ã¨ãã“ã‹ã‚‰ã¾ãŸã‚¤ãƒ™ãƒ³ãƒˆãŒèµ°ã‚‹ã®ã§ãã‚Œã‚’é˜²ãï¼‰
+					changeCurrentTd($targettd, false); // ã‚·ãƒ¼ã‚¯ã—ãªã„
 					scrollToTop($currentTd, false);
 					scrollToBottom($currentTd, false);
 				}
@@ -393,7 +393,7 @@
 				changeCurrentTdByMedia($("#movie"))
 			});
 
-			// ƒEƒBƒ“ƒhƒEƒXƒNƒ[ƒ‹Aƒ_ƒCƒAƒƒO‚ÌˆÊ’u‚ğ’Ç‚³‚¹‚é
+			// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«æ™‚ã€ãƒ€ã‚¤ã‚¢ãƒ­ã‚°ã®ä½ç½®ã‚’è¿½éšã•ã›ã‚‹
 			$(window).on('scroll', function () {
 				[$("#movieDialogue"), $("#help"), $("#projectsetting"), $("#download")].forEach(function ($t) {
 					$p = $t.parent();
@@ -404,31 +404,31 @@
 				});
 			}).trigger('scroll');
 
-			// ƒ_ƒCƒAƒƒO‚ÌˆÊ’u‚ğŠo‚¦‚éiƒEƒBƒ“ƒhƒE‚ªƒXƒNƒ[ƒ‹‚µ‚½‚Æ‚«‚É’Ç‚·‚é‚½‚ßj
+			// ãƒ€ã‚¤ã‚¢ãƒ­ã‚°ã®ä½ç½®ã‚’è¦šãˆã‚‹ï¼ˆã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãŒã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ã—ãŸã¨ãã«è¿½éšã™ã‚‹ãŸã‚ï¼‰
 			function saveDialoguePos($t) {
 				$p = $t.parent();
 				var top = $p.offset().top - $(window).scrollTop();
 				$p.data('objectTop', top);
 			}
 
-			// “®‰æƒTƒ€ƒlƒCƒ‹ƒNƒŠƒbƒN‚Å“®‰æƒ_ƒCƒAƒƒO‚ğŠJ‚­
+			// å‹•ç”»ã‚µãƒ ãƒã‚¤ãƒ«ã‚¯ãƒªãƒƒã‚¯ã§å‹•ç”»ãƒ€ã‚¤ã‚¢ãƒ­ã‚°ã‚’é–‹ã
 			function openMovieDialogue() {
 				$("#movieDialogue").dialog("open");
 				$("#orgmedia")[0].pause();
-				$("#orgmedia").css("display", "none"); // audio‚ÆƒTƒ€ƒl‚Í‰B‚·
+				$("#orgmedia").css("display", "none"); // audioã¨ã‚µãƒ ãƒã¯éš ã™
 				$("#movieThumbnail").css("display", "none");
 			}
 			$("#movieThumbnail").on("click", function () {
 				openMovieDialogue();
 			});
 
-			$("#movieDialogue").dialog({ // “®‰æƒ_ƒCƒAƒƒO
+			$("#movieDialogue").dialog({ // å‹•ç”»ãƒ€ã‚¤ã‚¢ãƒ­ã‚°
 				autoOpen: false, width: "400",
 				closeOnEscape: true,
 				position: { my: "right-15 bottom-15", at: "right-15 bottom-15" },
 				collision: "flipfit",
 				resize: function () {
-					$(this).css("overflow", "hidden"); // ƒŠƒTƒCƒY‚ÌƒXƒNƒ[ƒ‹ƒo[Á‚µ
+					$(this).css("overflow", "hidden"); // ãƒªã‚µã‚¤ã‚ºæ™‚ã®ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼æ¶ˆã—
 				},
 				open: function () { saveDialoguePos($(this)); },
 				resizeStop: function () { saveDialoguePos($(this)); },
@@ -441,11 +441,11 @@
 				$("#movie")[0].pause();
 			});
 
-			// ƒwƒ‹ƒvƒ_ƒCƒAƒƒOİ’è
+			// ãƒ˜ãƒ«ãƒ—ãƒ€ã‚¤ã‚¢ãƒ­ã‚°è¨­å®š
 			$("#help").dialog({
 				autoOpen: false,
 				modal: true,
-				title: "ƒVƒ‡[ƒgƒJƒbƒgƒL[", closeOnEscape: true,
+				title: "ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆã‚­ãƒ¼", closeOnEscape: true,
 				width: "830",
 				open: function () { saveDialoguePos($(this)); $("#aboutlink").blur(); },
 				resizeStop: function () { saveDialoguePos($(this)); },
@@ -458,11 +458,11 @@
 				$("#help").dialog("close");
 			});
 
-			// ƒ_ƒEƒ“ƒ[ƒhƒ_ƒCƒAƒƒOİ’è(ƒ[ƒh‚ªŠ®—¹‚·‚é‚Ü‚Åopen‚Å‚«‚È‚¢)
+			// ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰ãƒ€ã‚¤ã‚¢ãƒ­ã‚°è¨­å®š(ãƒ­ãƒ¼ãƒ‰ãŒå®Œäº†ã™ã‚‹ã¾ã§openã§ããªã„)
 			$("#download").dialog({
 				autoOpen: false,
 				modal: true,
-				title: "ƒ_ƒEƒ“ƒ[ƒh",
+				title: "ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰",
 				closeOnEscape: true,
 				width: "500",
 				open: function () { saveDialoguePos($(this)); },
@@ -471,16 +471,16 @@
 				close: function () { saveConfig(); },
 			});
 
-			function getDownloadLineArray(filter, orgLine, index, isMSec) { // ƒ_ƒEƒ“ƒ[ƒh‚·‚éƒtƒ@ƒCƒ‹‚Ì“à—e‚ğ”z—ñ‚Å•Ô‚·i1s•ªj
-				var line = orgLine.slice(); // ˆÈ‰º‚Ìˆ—‚Å”z—ñ‚ğ”j‰ó‚·‚é‚Ì‚ÅA‚±‚±‚Å”z—ñ‚ğ’lƒRƒs[
+			function getDownloadLineArray(filter, orgLine, index, isMSec) { // ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰ã™ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ã®å†…å®¹ã‚’é…åˆ—ã§è¿”ã™ï¼ˆ1è¡Œåˆ†ï¼‰
+				var line = orgLine.slice(); // ä»¥ä¸‹ã®å‡¦ç†ã§é…åˆ—ã‚’ç ´å£Šã™ã‚‹ã®ã§ã€ã“ã“ã§é…åˆ—ã‚’å€¤ã‚³ãƒ”ãƒ¼
 				var name = line[0];
 				$tr = $("#tr_" + index);
-				line[0] = $("#person_namesetting_" + personalData[name]["hash"]).val(); // –¼‘O‚ğ•\¦–¼‚É•ÏX
-				if (!isMSec) { // ŠJnŠÔ‚ğŠÔ•\¦(‚»‚¤‚Å‚È‚¢ê‡‚Íƒ~ƒŠ•b)
-					line[2] = $tr.find("td.time").find($('#abstime').prop('checked') ? "span.abstime" : "span.reltime").text(); // ‘Š‘ÎŠÔ‚©‚©
+				line[0] = $("#person_namesetting_" + personalData[name]["hash"]).val(); // åå‰ã‚’è¡¨ç¤ºåã«å¤‰æ›´
+				if (!isMSec) { // é–‹å§‹æ™‚é–“ã‚’æ™‚é–“è¡¨ç¤º(ãã†ã§ãªã„å ´åˆã¯ãƒŸãƒªç§’)
+					line[2] = $tr.find("td.time").find($('#abstime').prop('checked') ? "span.abstime" : "span.reltime").text(); // ç›¸å¯¾æ™‚é–“ã‹æ™‚åˆ»ã‹
 				}
 
-				// Œó•âiŒ»İ‘I‘ğ’†‚Ì‚à‚Ì‚ğæ“ª‚É‚à‚Á‚Ä‚­‚éj
+				// å€™è£œï¼ˆç¾åœ¨é¸æŠä¸­ã®ã‚‚ã®ã‚’å…ˆé ­ã«ã‚‚ã£ã¦ãã‚‹ï¼‰
 				$target = $tr.data('textTd');
 				var current = 0 + $target.data('current');
 				var len = $target.data('textlen');
@@ -489,30 +489,30 @@
 				}
 
 				return line.filter(function (cell, index) {
-					return filter[index < filter.length ? index : filter.length - 1]; // İ’è‚É‰ˆ‚Á‚Äo—Í—ñ‚ğŒˆ’è(Œó•â3ˆÈ~‚ÍAŒó•â2‚Æ“¯‚¶İ’è)
+					return filter[index < filter.length ? index : filter.length - 1]; // è¨­å®šã«æ²¿ã£ã¦å‡ºåŠ›åˆ—ã‚’æ±ºå®š(å€™è£œ3ä»¥é™ã¯ã€å€™è£œ2ã¨åŒã˜è¨­å®š)
 				})
 			}
 
-			function getDownloadStr(filter, isCSV, isHeader) { // ƒ_ƒEƒ“ƒ[ƒh‚·‚éƒtƒ@ƒCƒ‹‚Ì“à—e‚ğ•¶š—ñ‚Å•Ô‚·
+			function getDownloadStr(filter, isCSV, isHeader) { // ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰ã™ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ã®å†…å®¹ã‚’æ–‡å­—åˆ—ã§è¿”ã™
 				var str = data.map(function (orgLine, index) {
 					var lineArray = getDownloadLineArray(filter, orgLine, index, false);
 					return lineArray.map(function (cell) {
-						return isCSV ? `"${cell.replace(/\"/g, '\"\"')}"` : cell; // CSVŒ`®‚Ìê‡‚Í "‚ğƒGƒXƒP[ƒv‚µ‚Ä " ‚ÅˆÍ‚Ş
+						return isCSV ? `"${cell.replace(/\"/g, '\"\"')}"` : cell; // CSVå½¢å¼ã®å ´åˆã¯ "ã‚’ã‚¨ã‚¹ã‚±ãƒ¼ãƒ—ã—ã¦ " ã§å›²ã‚€
 					}).join(isCSV ? ',' : "\t");
 				}).filter(function (line, index) {
-					return $("#tr_" + index).css("display") != "none"; // •\¦‚µ‚Ä‚¢‚és‚¾‚¯o—Í‚·‚é(æ‚Éfilter‚·‚é‚Æindex‚ª‚¸‚ê‚é‚Ì‚ÅÅŒã‚Éfilter‚·‚é)
+					return $("#tr_" + index).css("display") != "none"; // è¡¨ç¤ºã—ã¦ã„ã‚‹è¡Œã ã‘å‡ºåŠ›ã™ã‚‹(å…ˆã«filterã™ã‚‹ã¨indexãŒãšã‚Œã‚‹ã®ã§æœ€å¾Œã«filterã™ã‚‹)
 				}).join('\r\n');
 
-				if (isHeader) { // ƒwƒbƒ_
-					var header = ["˜bÒ", "ƒtƒ@ƒCƒ‹–¼", "ŠÔ", "’·‚³", "ƒXƒRƒA", "Œó•â"];
+				if (isHeader) { // ãƒ˜ãƒƒãƒ€
+					var header = ["è©±è€…", "ãƒ•ã‚¡ã‚¤ãƒ«å", "æ™‚é–“", "é•·ã•", "ã‚¹ã‚³ã‚¢", "å€™è£œ"];
 					var headerStr = header.filter(function (cell, index) {
-						return filter[index < filter.length ? index : filter.length - 1]; // İ’è‚É‰ˆ‚Á‚Äo—Í—ñ‚ğŒˆ’è(Œó•â3ˆÈ~‚ÍAŒó•â2‚Æ“¯‚¶İ’è)
+						return filter[index < filter.length ? index : filter.length - 1]; // è¨­å®šã«æ²¿ã£ã¦å‡ºåŠ›åˆ—ã‚’æ±ºå®š(å€™è£œ3ä»¥é™ã¯ã€å€™è£œ2ã¨åŒã˜è¨­å®š)
 					}).join(isCSV ? ',' : "\t");
 					str = headerStr + '\r\n' + str;
 				}
 				return str;
 			}
-			function downloadStr(str, type, filename) { // •¶š—ñ‚Ìƒtƒ@ƒCƒ‹‚ğƒ_ƒEƒ“ƒ[ƒh‚·‚é
+			function downloadStr(str, type, filename) { // æ–‡å­—åˆ—ã®ãƒ•ã‚¡ã‚¤ãƒ«ã‚’ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰ã™ã‚‹
 				var bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
 				var blob = new Blob([bom, str], { type: type });
 				var url = (window.URL || window.webkitURL).createObjectURL(blob);
@@ -522,16 +522,16 @@
 				$a[0].click();
 			}
 
-			$("#download_ymm4").click(function () { // ƒ_ƒEƒ“ƒ[ƒhˆ—(‚ä‚Á‚­‚èƒ€[ƒr[ƒ[ƒJ[4‘ä–{ƒtƒ@ƒCƒ‹)
-				var filter = [true, false, false, false, false, true, false]; // o—ÍƒtƒBƒ‹ƒ^i–¼‘OAƒtƒ@ƒCƒ‹–¼io—Í‚µ‚È‚¢jAŠÔio—Í‚µ‚È‚¢jA’·‚³io—Í‚µ‚È‚¢jAƒXƒRƒAio—Í‚µ‚È‚¢jAŒó•â1AŒó•â2`io—Í‚µ‚È‚¢j
+			$("#download_ymm4").click(function () { // ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰å‡¦ç†(ã‚†ã£ãã‚Šãƒ ãƒ¼ãƒ“ãƒ¼ãƒ¡ãƒ¼ã‚«ãƒ¼4å°æœ¬ãƒ•ã‚¡ã‚¤ãƒ«)
+				var filter = [true, false, false, false, false, true, false]; // å‡ºåŠ›ãƒ•ã‚£ãƒ«ã‚¿ï¼ˆåå‰ã€ãƒ•ã‚¡ã‚¤ãƒ«åï¼ˆå‡ºåŠ›ã—ãªã„ï¼‰ã€æ™‚é–“ï¼ˆå‡ºåŠ›ã—ãªã„ï¼‰ã€é•·ã•ï¼ˆå‡ºåŠ›ã—ãªã„ï¼‰ã€ã‚¹ã‚³ã‚¢ï¼ˆå‡ºåŠ›ã—ãªã„ï¼‰ã€å€™è£œ1ã€å€™è£œ2ï½ï¼ˆå‡ºåŠ›ã—ãªã„ï¼‰
 				var str = getDownloadStr(filter, true);
 				var filename = decodeURI(window.location.href.split('/').pop().split('.').shift());
 
 				downloadStr(str, 'text/csv', filename + '_ymm4.csv', false);
 			});
 
-			$("#download_custom").click(function () { // ƒ_ƒEƒ“ƒ[ƒhˆ—
-				var filter = [true, true, true, false, false, true, false]; // o—ÍƒtƒBƒ‹ƒ^i–¼‘OAƒtƒ@ƒCƒ‹–¼AŠÔA’·‚³io—Í‚µ‚È‚¢jAƒXƒRƒAio—Í‚µ‚È‚¢jAŒó•â1AŒó•â2`
+			$("#download_custom").click(function () { // ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰å‡¦ç†
+				var filter = [true, true, true, false, false, true, false]; // å‡ºåŠ›ãƒ•ã‚£ãƒ«ã‚¿ï¼ˆåå‰ã€ãƒ•ã‚¡ã‚¤ãƒ«åã€æ™‚é–“ã€é•·ã•ï¼ˆå‡ºåŠ›ã—ãªã„ï¼‰ã€ã‚¹ã‚³ã‚¢ï¼ˆå‡ºåŠ›ã—ãªã„ï¼‰ã€å€™è£œ1ã€å€™è£œ2ï½
 				filter[0] = $("#download_people").prop('checked');
 				filter[1] = $("#download_filename").prop('checked');
 				filter[2] = $("#download_time").prop('checked');
@@ -543,32 +543,32 @@
 				downloadStr(str, isCSV ? 'text/csv' : 'text/plain', filename + (isCSV ? 'csv' : 'txt'));
 			});
 
-			$("#download_ymm4_project").click(async function () { // ƒ_ƒEƒ“ƒ[ƒhˆ—(‚ä‚Á‚­‚èƒ€[ƒr[ƒ[ƒJ[4ƒvƒƒWƒFƒNƒgƒtƒ@ƒCƒ‹)
+			$("#download_ymm4_project").click(async function () { // ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰å‡¦ç†(ã‚†ã£ãã‚Šãƒ ãƒ¼ãƒ“ãƒ¼ãƒ¡ãƒ¼ã‚«ãƒ¼4ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆãƒ•ã‚¡ã‚¤ãƒ«)
 				if (!isElectron || !existsYmm4TemplateProjectFile) {
-					return; // ŠÇ—‰æ–ÊŒo—R‚Å‚Ì‚İg‚¦‚é & ƒeƒ“ƒvƒŒ[ƒgƒvƒƒWƒFƒNƒgƒtƒ@ƒCƒ‹‚ª‚È‚¢‚Æ“®‚©‚È‚¢
+					return; // ç®¡ç†ç”»é¢çµŒç”±ã§ã®ã¿ä½¿ãˆã‚‹ & ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ãŒãªã„ã¨å‹•ã‹ãªã„
 				}
-				var filter = [true, true, true, true, false, true, false]; // o—ÍƒtƒBƒ‹ƒ^i–¼‘OAƒtƒ@ƒCƒ‹–¼AŠÔA’·‚³AƒXƒRƒAio—Í‚µ‚È‚¢jAŒó•â1AŒó•â2`io—Í‚µ‚È‚¢j
+				var filter = [true, true, true, true, false, true, false]; // å‡ºåŠ›ãƒ•ã‚£ãƒ«ã‚¿ï¼ˆåå‰ã€ãƒ•ã‚¡ã‚¤ãƒ«åã€æ™‚é–“ã€é•·ã•ã€ã‚¹ã‚³ã‚¢ï¼ˆå‡ºåŠ›ã—ãªã„ï¼‰ã€å€™è£œ1ã€å€™è£œ2ï½ï¼ˆå‡ºåŠ›ã—ãªã„ï¼‰
 				var itemArray = data.map(function (orgLine, index) {
 					var lineArray = getDownloadLineArray(filter, orgLine, index, true);
 					return lineArray;
 				}).filter(function (line, index) {
-					return $("#tr_" + index).css("display") != "none"; // •\¦‚µ‚Ä‚¢‚és‚¾‚¯o—Í‚·‚é(æ‚Éfilter‚·‚é‚Æindex‚ª‚¸‚ê‚é‚Ì‚ÅÅŒã‚Éfilter‚·‚é)
+					return $("#tr_" + index).css("display") != "none"; // è¡¨ç¤ºã—ã¦ã„ã‚‹è¡Œã ã‘å‡ºåŠ›ã™ã‚‹(å…ˆã«filterã™ã‚‹ã¨indexãŒãšã‚Œã‚‹ã®ã§æœ€å¾Œã«filterã™ã‚‹)
 				});
 				var result = await window.api.apiSaveYmm4Project(itemArray, mixedMediafile.replaceAll('%23', '#'),
 					mixedMediaIsMovie,
 					$('#exec_ymm4').prop('checked'), $('#open_ymm4projectfolder').prop('checked'),
-					$("#orgmedia")[0].duration); // electron‘¤‚Å•Û‘¶
+					$("#orgmedia")[0].duration); // electronå´ã§ä¿å­˜
 				if (result) {
 					if (!$('#exec_ymm4').prop('checked')) {
-						alert("³í‚Éo—Í‚µ‚Ü‚µ‚½B");
+						alert("æ­£å¸¸ã«å‡ºåŠ›ã—ã¾ã—ãŸã€‚");
 					}
 				} else {
-					alert("ƒGƒ‰[‚ª”­¶‚µ‚Ü‚µ‚½BƒƒOƒtƒ@ƒCƒ‹‚ğQÆ‚µ‚Ä‚­‚¾‚³‚¢B");
+					alert("ã‚¨ãƒ©ãƒ¼ãŒç™ºç”Ÿã—ã¾ã—ãŸã€‚ãƒ­ã‚°ãƒ•ã‚¡ã‚¤ãƒ«ã‚’å‚ç…§ã—ã¦ãã ã•ã„ã€‚");
 				}
 			});
 
 
-			function saveEdit() { // •ÒWƒf[ƒ^•Û‘¶
+			function saveEdit() { // ç·¨é›†ãƒ‡ãƒ¼ã‚¿ä¿å­˜
 				var str = JSON.stringify({
 					projectName: $("#projectname").val(),
 					projectHash: projectHash,
@@ -577,15 +577,15 @@
 				}, null, 4);
 				var filename = decodeURI($("#projectname").val());
 				if (isElectron) {
-					window.api.apiSaveEditFile(str); // electron‘¤‚Åã‘‚«•Û‘¶
+					window.api.apiSaveEditFile(str); // electronå´ã§ä¸Šæ›¸ãä¿å­˜
 				} else {
 					downloadStr(str, 'json', filename + '_disnote.json');
 				}
-				/* // –¼‘O‚ğ•t‚¯‚Ä•Û‘¶iƒtƒHƒ‹ƒ_‚ª–ˆ‰ñƒŠƒZƒbƒg‚³‚ê‚é‚Ì‚Å–vj
+				/* // åå‰ã‚’ä»˜ã‘ã¦ä¿å­˜ï¼ˆãƒ•ã‚©ãƒ«ãƒ€ãŒæ¯å›ãƒªã‚»ãƒƒãƒˆã•ã‚Œã‚‹ã®ã§æ²¡ï¼‰
 				const opts = {
 					suggestedName: editFileName,
 					types: [{
-						description: 'DisNote•ÒWƒtƒ@ƒCƒ‹',
+						description: 'DisNoteç·¨é›†ãƒ•ã‚¡ã‚¤ãƒ«',
 						accept: {'application/json': ['.json']},
 					}]
 				};
@@ -596,31 +596,31 @@
 				
 				editFileName = handle.name;
 				*/
-				setEdited(false); // •ÒWƒtƒ@ƒCƒ‹‚ğ•Û‘¶‚µ‚½‚Ì‚Åƒtƒ‰ƒO‚ğ~‚ë‚·
+				setEdited(false); // ç·¨é›†ãƒ•ã‚¡ã‚¤ãƒ«ã‚’ä¿å­˜ã—ãŸã®ã§ãƒ•ãƒ©ã‚°ã‚’é™ã‚ã™
 				updateTitle();
 			}
-			// ˜bÒ•\¦Ø‘Öƒ_ƒCƒAƒƒOİ’è
+			// è©±è€…è¡¨ç¤ºåˆ‡æ›¿ãƒ€ã‚¤ã‚¢ãƒ­ã‚°è¨­å®š
 			$("#projectsetting").dialog({
 				autoOpen: false,
 				modal: true,
-				title: "ƒvƒƒWƒFƒNƒgİ’è",
+				title: "ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆè¨­å®š",
 				closeOnEscape: true,
-				close: function (event, ui) { // ƒ_ƒCƒAƒƒO‚ğ•Â‚¶‚é‚Æ‚«‚É•\¦”ñ•\¦‚Æ˜bÒ–¼‚ğ•ÏX
+				close: function (event, ui) { // ãƒ€ã‚¤ã‚¢ãƒ­ã‚°ã‚’é–‰ã˜ã‚‹ã¨ãã«è¡¨ç¤ºéè¡¨ç¤ºã¨è©±è€…åã‚’å¤‰æ›´
 					for (key in personalData) {
 						var pv = personalData[key];
-						// –¼‘O•ÏX
+						// åå‰å¤‰æ›´
 						var name = $("#person_namesetting_" + pv["hash"]).val();
 						$(".person_name_" + pv["hash"]).text(name);
 
-						// •\¦/”ñ•\¦İ’è‚ğ”½‰f
+						// è¡¨ç¤º/éè¡¨ç¤ºè¨­å®šã‚’åæ˜ 
 						var personalId = "person_" + pv["hash"];
 						var val = $("#" + personalId + "_temp").prop("checked");
 						$("#" + personalId).val(val);
 					}
 
-					updateLineDisplay(); // •\¦/”ñ•\¦Ø‚è‘Ö‚¦
-					savePersonalSetting(); // ˜bÒİ’è•Û‘¶
-					saveProjectSetting(); // ƒvƒƒWƒFƒNƒgİ’è•Û‘¶
+					updateLineDisplay(); // è¡¨ç¤º/éè¡¨ç¤ºåˆ‡ã‚Šæ›¿ãˆ
+					savePersonalSetting(); // è©±è€…è¨­å®šä¿å­˜
+					saveProjectSetting(); // ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆè¨­å®šä¿å­˜
 					updateTitle();
 				},
 				width: "500",
@@ -635,18 +635,18 @@
 				$("#projectsetting").dialog("close");
 			});
 
-			// ƒ_ƒCƒAƒƒO•\¦’†‚Éƒ_ƒCƒAƒƒOŠO‚ğ‰Ÿ‚µ‚½‚ç•Â‚¶‚é
+			// ãƒ€ã‚¤ã‚¢ãƒ­ã‚°è¡¨ç¤ºä¸­ã«ãƒ€ã‚¤ã‚¢ãƒ­ã‚°å¤–ã‚’æŠ¼ã—ãŸã‚‰é–‰ã˜ã‚‹
 			$(document).on("click", ".ui-widget-overlay", function () {
 				$("#help").dialog("close");
 				$("#projectsetting").dialog("close");
 				$("#download").dialog("close");
 			});
 
-			$("#home").click(function () { // ƒz[ƒ€‚É–ß‚éielectronj
+			$("#home").click(function () { // ãƒ›ãƒ¼ãƒ ã«æˆ»ã‚‹ï¼ˆelectronï¼‰
 				window.api.backToHome();
 			});
 
-			// ‘I‘ğs‚ğ“K“–‚Éæ“¾
+			// é¸æŠè¡Œã‚’é©å½“ã«å–å¾—
 			function getDefaultCurrentTd() {
 				if ($currentTd) {
 					return $currentTd;
@@ -656,12 +656,12 @@
 				$('#table').find('tr').each(function (index, element) {
 					var t = $(element).offset().top - $(window).scrollTop();
 					if (t > toptr_top && $prevtr.data('playTd')) {
-						$toptr = $prevtr; // ‰æ–ÊãÅ‰‚É•\¦‚³‚ê‚Ä‚¢‚é‚à‚Ì
+						$toptr = $prevtr; // ç”»é¢ä¸Šæœ€åˆã«è¡¨ç¤ºã•ã‚Œã¦ã„ã‚‹ã‚‚ã®
 						return false;
 					}
 					$prevtr = $(element);
 				});
-				if ($toptr) { // ˆÊ’u’²®(i‚ñ‚Å–ß‚·)
+				if ($toptr) { // ä½ç½®èª¿æ•´(é€²ã‚“ã§æˆ»ã™)
 					$td = $toptr.data('playTd');
 					scrollToTop($td, false);
 					scrollToBottom($td, false);
@@ -670,7 +670,7 @@
 				return undefined;
 			}
 
-			// ‘I‘ğs‚ğ“K“–‚Éİ’è
+			// é¸æŠè¡Œã‚’é©å½“ã«è¨­å®š
 			function defaultCurrentTd() {
 				if ($currentTd) {
 					return;
@@ -679,12 +679,12 @@
 			}
 
 
-			// ŒŸõ
+			// æ¤œç´¢
 			var prevSearch = "";
 			var searchHit = false;
 			var searchHitCount = 0;
 
-			function updateSearchResult() {// ƒqƒbƒgŒ”•\¦
+			function updateSearchResult() {// ãƒ’ãƒƒãƒˆä»¶æ•°è¡¨ç¤º
 				if ($currentTd && $currentTd.parent() && $currentTd.parent().hasClass("highlight")) {
 					var count = $currentTd.parent().data("searchhit_count");
 					$("#search_result").text(count + "/" + searchHitCount);
@@ -696,14 +696,14 @@
 				$(".searchbutton").css("opacity", searchHit ? "1" : "0.5");
 			}
 
-			function searchTr(i) { // “Á’è‚Ìs‚ªŒŸõ‚Éƒqƒbƒg‚·‚é‚©‚Ç‚¤‚©‚ğŠm”FiŒŸõ“ü—ÍXV‚©Atr’Ç‰Á‚ÉŒÄ‚Î‚ê‚éj
+			function searchTr(i) { // ç‰¹å®šã®è¡ŒãŒæ¤œç´¢ã«ãƒ’ãƒƒãƒˆã™ã‚‹ã‹ã©ã†ã‹ã‚’ç¢ºèªï¼ˆæ¤œç´¢å…¥åŠ›æ›´æ–°æ™‚ã‹ã€trè¿½åŠ æ™‚ã«å‘¼ã°ã‚Œã‚‹ï¼‰
 				var search = $("#search").val().trim();
 				if (search.length <= 0) {
 					return;
 				}
 
 				$tr = $("#tr_" + i);
-				if (!$tr.css('display') || $tr.css('display') == "none") { // –¢¶¬‚Ìs+”ñ•\¦s‚Í‘ÎÛŠO‚Æ‚·‚é
+				if (!$tr.css('display') || $tr.css('display') == "none") { // æœªç”Ÿæˆã®è¡Œ+éè¡¨ç¤ºè¡Œã¯å¯¾è±¡å¤–ã¨ã™ã‚‹
 					return;
 				}
 				for (k = textBase; k < data[i].length; k++) {
@@ -719,7 +719,7 @@
 					}
 				}
 			}
-			function search(force) { // ‘S‘ÌŒŸõ
+			function search(force) { // å…¨ä½“æ¤œç´¢
 				var search = $("#search").val().trim();
 				if (!force && search == prevSearch) { return; }
 
@@ -740,7 +740,7 @@
 				}
 			}
 
-			// Ÿ‚Ìs‚ÖŒŸõ(d=1),‘O‚Ìs‚ÖŒŸõ(d=-1)
+			// æ¬¡ã®è¡Œã¸æ¤œç´¢(d=1),å‰ã®è¡Œã¸æ¤œç´¢(d=-1)
 			function nextSearch(d) {
 				if (!searchHit) { return; }
 
@@ -749,29 +749,29 @@
 				var next_id = $currentTd.data('number');
 				$nextPlayTd = null;
 
-				do { // Ÿ‚Ìs‚ğ’T‚·i”ñ•\¦‚Ìê‡‚ÍƒXƒLƒbƒvj
+				do { // æ¬¡ã®è¡Œã‚’æ¢ã™ï¼ˆéè¡¨ç¤ºã®å ´åˆã¯ã‚¹ã‚­ãƒƒãƒ—ï¼‰
 					next_id += d;
 					$nextPlayTd = $("#play_" + next_id);
 
-					if ($nextPlayTd.length <= 0) { return null; } // ÅŒã‚Ü‚Åi‚ñ‚¾
+					if ($nextPlayTd.length <= 0) { return null; } // æœ€å¾Œã¾ã§é€²ã‚“ã 
 
 				} while ($nextPlayTd.parent().hasClass("highlight") == false)
 
-				// ŠY“–s‚ÉƒtƒH[ƒJƒX
+				// è©²å½“è¡Œã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹
 				changeCurrentTd($nextPlayTd);
 				scrollToTop($currentTd, false);
 				scrollToBottom($currentTd, false);
 
-				// ŒŸõŒ”•\¦
+				// æ¤œç´¢ä»¶æ•°è¡¨ç¤º
 				updateSearchResult();
 
 			}
 
-			// ŒŸõŸ
+			// æ¤œç´¢æ¬¡
 			$("#search_next").click(function () {
 				nextSearch(1);
 			});
-			// ŒŸõ‘O
+			// æ¤œç´¢å‰
 			$("#search_prev").click(function () {
 				nextSearch(-1);
 			});
@@ -779,23 +779,23 @@
 			$("#search").keyup(function () { search() });
 			$("#search").change(function () { search() });
 
-			// ƒL[ƒ{[ƒh“ü—Í
+			// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰å…¥åŠ›
 			$(document).on("keydown", function (e) {
-				if ($("#projectsetting").dialog("isOpen")) { // ˜bÒ‘I‘ğƒ_ƒCƒAƒƒO•\¦’†
-					if (e.key == "ArrowUp" || e.key == "ArrowDown") { // ƒXƒNƒ[ƒ‹—}§
+				if ($("#projectsetting").dialog("isOpen")) { // è©±è€…é¸æŠãƒ€ã‚¤ã‚¢ãƒ­ã‚°è¡¨ç¤ºä¸­
+					if (e.key == "ArrowUp" || e.key == "ArrowDown") { // ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«æŠ‘åˆ¶
 						return false;
 					}
 					return true;
 				}
-				if ($("#help").dialog("isOpen") || $("#download").dialog("isOpen")) { // ‚»‚Ì‘¼‚Ìƒ_ƒCƒAƒƒO•\¦’†
+				if ($("#help").dialog("isOpen") || $("#download").dialog("isOpen")) { // ãã®ä»–ã®ãƒ€ã‚¤ã‚¢ãƒ­ã‚°è¡¨ç¤ºä¸­
 					return true;
 				}
-				if ($edittingtag) {	// •ÒW’†
+				if ($edittingtag) {	// ç·¨é›†ä¸­
 					return true;
 				}
 
-				if (e.code == "F3") { // ŒŸõ
-					if (searchHit) { // Ÿ‚ÖŒŸõ
+				if (e.code == "F3") { // æ¤œç´¢
+					if (searchHit) { // æ¬¡ã¸æ¤œç´¢
 						if (e.shiftKey) {
 							nextSearch(-1);
 						} else {
@@ -804,13 +804,13 @@
 						$("#search").blur();
 						return false;
 					} else {
-						$("#search").focus(); // ŒŸõ‘‹‚ÉƒtƒH[ƒJƒX
+						$("#search").focus(); // æ¤œç´¢çª“ã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹
 						return false;
 					}
 				}
 
-				if ($("#search").is(":focus")) { // ŒŸõ‘‹‚Å“ü—Í’†
-					if (e.key == "Enter") { // EnteriŸ‚Öj
+				if ($("#search").is(":focus")) { // æ¤œç´¢çª“ã§å…¥åŠ›ä¸­
+					if (e.key == "Enter") { // Enterï¼ˆæ¬¡ã¸ï¼‰
 						if (e.shiftKey) {
 							nextSearch(-1);
 						} else {
@@ -819,19 +819,19 @@
 
 						return false;
 					}
-					if (e.key == "Escape") { // ESCiƒtƒH[ƒJƒXŠO‚·j
+					if (e.key == "Escape") { // ESCï¼ˆãƒ•ã‚©ãƒ¼ã‚«ã‚¹å¤–ã™ï¼‰
 						$("#search").blur();
 						return false;
 					}
 
-					return true; // •¶š“ü—Í‚Å‚«‚é‚æ‚¤‚Étrue‚ğ•Ô‚·
+					return true; // æ–‡å­—å…¥åŠ›ã§ãã‚‹ã‚ˆã†ã«trueã‚’è¿”ã™
 				}
 
 				if (e.key == "Enter") { // Enter
 					if ($currentTd) {
-						editTdTextStart($currentTd); // Šù‚És‚ª‘I‘ğ‚³‚ê‚Ä‚¢‚½‚ç•ÒWŠJn
+						editTdTextStart($currentTd); // æ—¢ã«è¡ŒãŒé¸æŠã•ã‚Œã¦ã„ãŸã‚‰ç·¨é›†é–‹å§‹
 					} else {
-						changeCurrentTd(getDefaultCurrentTd()); // “K“–‚Ès‚ğ‘I‘ğ‚·‚é
+						changeCurrentTd(getDefaultCurrentTd()); // é©å½“ãªè¡Œã‚’é¸æŠã™ã‚‹
 					}
 					return false;
 				}
@@ -843,7 +843,7 @@
 					return false;
 				}
 
-				if (e.key == "ArrowUp") { // ªis‘I‘ğj
+				if (e.key == "ArrowUp") { // â†‘ï¼ˆè¡Œé¸æŠï¼‰
 					if (e.shiftKey || $currentTd) {
 						defaultCurrentTd();
 
@@ -855,7 +855,7 @@
 						return false;
 					}
 				}
-				if (e.key == "ArrowDown") { // «is‘I‘ğj
+				if (e.key == "ArrowDown") { // â†“ï¼ˆè¡Œé¸æŠï¼‰
 					if (e.shiftKey || $currentTd) {
 						defaultCurrentTd();
 
@@ -868,14 +868,14 @@
 					}
 				}
 
-				if (e.key == "ArrowRight") { // ¨iŒó•â‘I‘ğj
+				if (e.key == "ArrowRight") { // â†’ï¼ˆå€™è£œé¸æŠï¼‰
 					if (e.shiftKey || $currentTd) {
 						defaultCurrentTd();
 						changeText($currentTd, 1);
 						return false;
 					}
 				}
-				if (e.key == "ArrowLeft") { // ©iŒó•â‘I‘ğj
+				if (e.key == "ArrowLeft") { // â†ï¼ˆå€™è£œé¸æŠï¼‰
 					if (e.shiftKey || $currentTd) {
 						defaultCurrentTd();
 						changeText($currentTd, -1);
@@ -883,13 +883,13 @@
 					}
 				}
 
-				if (e.key == " ") { // ƒXƒy[ƒXiÄ¶/’â~j
+				if (e.key == " ") { // ã‚¹ãƒšãƒ¼ã‚¹ï¼ˆå†ç”Ÿ/åœæ­¢ï¼‰
 
 					if ($currentTd) {
-						if ($("#sound").attr("src") != $currentTd.data('filename')) { // s‚ª•Ï‚í‚Á‚Ä‚¢‚½‚çÄ¶‚µ’¼‚µ
+						if ($("#sound").attr("src") != $currentTd.data('filename')) { // è¡ŒãŒå¤‰ã‚ã£ã¦ã„ãŸã‚‰å†ç”Ÿã—ç›´ã—
 							play($currentTd);
 						} else {
-							if (!$("#sound")[0].paused) {// ˆê’â~/ÄŠJ
+							if (!$("#sound")[0].paused) {// ä¸€æ™‚åœæ­¢/å†é–‹
 								$("#sound")[0].pause();
 							} else {
 								$("#sound")[0].play();
@@ -900,56 +900,56 @@
 				}
 
 				if (e.ctrlKey) {
-					if (e.code == "KeyS") { // Ctrl+S,si•Û‘¶j
+					if (e.code == "KeyS") { // Ctrl+S,sï¼ˆä¿å­˜ï¼‰
 						saveEdit();
 						return false;
 					}
 				}
 
-				// ˆÈ‰ºA’Êí‚ÌƒVƒ‡[ƒgƒJƒbƒgƒL[‚Æd•¡‚µ‚È‚¢‚æ‚¤‚Éˆ—iCtrl+A‚È‚Çj
+				// ä»¥ä¸‹ã€é€šå¸¸ã®ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆã‚­ãƒ¼ã¨é‡è¤‡ã—ãªã„ã‚ˆã†ã«å‡¦ç†ï¼ˆCtrl+Aãªã©ï¼‰
 				if (e.ctrlKey) {
 					return true;
 				}
 
-				if (e.code == "KeyC") { // C,ciƒRƒs[j
+				if (e.code == "KeyC") { // C,cï¼ˆã‚³ãƒ”ãƒ¼ï¼‰
 					if ($currentTd) {
 						copyTdText($currentTd);
 						return false;
 					}
 				}
-				if (e.code == "KeyQ") { // Q,qiu˜bÒ•\¦v‚Ìƒ`ƒFƒbƒNØ‚è‘Ö‚¦j
+				if (e.code == "KeyQ") { // Q,qï¼ˆã€Œè©±è€…è¡¨ç¤ºã€ã®ãƒã‚§ãƒƒã‚¯åˆ‡ã‚Šæ›¿ãˆï¼‰
 					$target = $("#showname");
 					$target.prop("checked", !$target.prop("checked")).change();
 					return false;
 				}
-				if (e.code == "KeyS") { // S,siu”F¯‚Å‚«‚È‚©‚Á‚½s‚ğ•\¦v‚Ìƒ`ƒFƒbƒNØ‚è‘Ö‚¦j
+				if (e.code == "KeyS") { // S,sï¼ˆã€Œèªè­˜ã§ããªã‹ã£ãŸè¡Œã‚’è¡¨ç¤ºã€ã®ãƒã‚§ãƒƒã‚¯åˆ‡ã‚Šæ›¿ãˆï¼‰
 					$target = $("#notext");
 					$target.prop("checked", !$target.prop("checked")).change();
 					return false;
 				}
-				if (e.code == "KeyT") { // T,tiu•\¦v‚Ìƒ`ƒFƒbƒNØ‚è‘Ö‚¦j
+				if (e.code == "KeyT") { // T,tï¼ˆã€Œæ™‚åˆ»è¡¨ç¤ºã€ã®ãƒã‚§ãƒƒã‚¯åˆ‡ã‚Šæ›¿ãˆï¼‰
 					$target = $("#abstime");
 					$target.prop("checked", !$target.prop("checked")).change();
 					return false;
 				}
-				if (e.code == "KeyA") { // A,ai˜A‘±Ä¶‚Ìƒ`ƒFƒbƒNØ‚è‘Ö‚¦j
+				if (e.code == "KeyA") { // A,aï¼ˆé€£ç¶šå†ç”Ÿã®ãƒã‚§ãƒƒã‚¯åˆ‡ã‚Šæ›¿ãˆï¼‰
 					$target = $("#autoplay");
 					$target.prop("checked", !$target.prop("checked")).change();
 					return false;
 				}
-				if (e.code == "KeyD") { // D,diƒ_ƒEƒ“ƒ[ƒhj
+				if (e.code == "KeyD") { // D,dï¼ˆãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰ï¼‰
 					$("#download").dialog("open");
 					return false;
 				}
-				if (e.code == "KeyP") { // P,piƒvƒƒWƒFƒNƒgİ’èj
+				if (e.code == "KeyP") { // P,pï¼ˆãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆè¨­å®šï¼‰
 					$("#projectsetting").dialog("open");
 					return false;
 				}
-				if (e.code == "KeyF") { // F,fiŒŸõ‘‹‚ÉƒtƒH[ƒJƒXj
+				if (e.code == "KeyF") { // F,fï¼ˆæ¤œç´¢çª“ã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ï¼‰
 					$("#search").focus();
 					return false;
 				}
-				if (e.code == "KeyH") { // H,hiƒwƒ‹ƒvj
+				if (e.code == "KeyH") { // H,hï¼ˆãƒ˜ãƒ«ãƒ—ï¼‰
 					$("#help").dialog("open");
 					return false;
 				}
@@ -957,20 +957,20 @@
 
 			});
 
-			// •ÒWŠJn
-			var editOptionSelected; // Œó•â‘I‘ğ‚Ìƒvƒ‹ƒ_ƒEƒ“‚ª‰½‚ğ‘I‘ğ‚µ‚Ä‚¢‚é‚©
+			// ç·¨é›†é–‹å§‹
+			var editOptionSelected; // å€™è£œé¸æŠã®ãƒ—ãƒ«ãƒ€ã‚¦ãƒ³ãŒä½•ã‚’é¸æŠã—ã¦ã„ã‚‹ã‹
 			function editTdTextStart($target) {
 				editTdTextEnd();
 				editOptionSelected = "";
 
-				// ƒeƒLƒXƒg‚ª•\¦‚³‚ê‚Ä‚¢‚éƒ^ƒO‚ª–{‘Ì
+				// ãƒ†ã‚­ã‚¹ãƒˆãŒè¡¨ç¤ºã•ã‚Œã¦ã„ã‚‹ã‚¿ã‚°ãŒæœ¬ä½“
 				$target = $target.parent().data('textTd');
 
-				// “ü—Í•”•i
+				// å…¥åŠ›éƒ¨å“
 				$input = $("<input>").attr({ "type": "text", "id": "editting_input" });
-				$input.val($target.find('div.text').text().trim()); // Œ»İ•\¦‚³‚ê‚Ä‚¢‚é•¶š—ñ‚ª‰Šú’l
+				$input.val($target.find('div.text').text().trim()); // ç¾åœ¨è¡¨ç¤ºã•ã‚Œã¦ã„ã‚‹æ–‡å­—åˆ—ãŒåˆæœŸå€¤
 
-				// ‘I‘ğŒó•â
+				// é¸æŠå€™è£œ
 				$select = $("<select>").attr({ "id": "editting_select" });
 				$select.append($("<option>").attr({ "value": "" }).text(""));
 
@@ -986,41 +986,41 @@
 					}
 				}
 
-				// ƒLƒƒƒ“ƒZƒ‹‚ÌƒoƒbƒNƒAƒbƒv
+				// ã‚­ãƒ£ãƒ³ã‚»ãƒ«æ™‚ã®ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—
 				$backup = $("<input>").attr({ "type": "hidden", "id": "editting_backup" }).val($input.val());
 
-				// •”•i•\¦AŒ³X‚ÌƒeƒLƒXƒg‚ğÁ‚·
+				// éƒ¨å“è¡¨ç¤ºã€å…ƒã€…ã®ãƒ†ã‚­ã‚¹ãƒˆã‚’æ¶ˆã™
 				$edittingtag = $("<span>").append($input).append($select).append($backup);
 				$target.find('div.text').text("").append($edittingtag);
 				$input.focus();
 
-				$input.keydown(function (e) { // ƒL[“ü—Í
-					if (e.key == "Enter") { // EnteriŠm’èj
+				$input.keydown(function (e) { // ã‚­ãƒ¼å…¥åŠ›
+					if (e.key == "Enter") { // Enterï¼ˆç¢ºå®šï¼‰
 						//console.log($input.val());
 						submitTdText($target, $input.val());
-						$td = nextTd($currentTd, +1); // Ÿ‚Ìs‚Ö
+						$td = nextTd($currentTd, +1); // æ¬¡ã®è¡Œã¸
 						if ($td) {
 							changeCurrentTd($td);
 						}
 						return false;
 					}
-					if (e.key == "Escape") { // ESCiƒLƒƒƒ“ƒZƒ‹j
+					if (e.key == "Escape") { // ESCï¼ˆã‚­ãƒ£ãƒ³ã‚»ãƒ«ï¼‰
 						editTdTextEnd();
 						return false;
 					}
 				});
 
-				var selectOnChangeFunction = function (focusToText) { // ‘I‘ğˆØ‚è‘Ö‚¦(on("change")ƒCƒxƒ“ƒg‚¾‚ÆAfocus‚Ì§Œä‚ª“ï‚µ‚©‚Á‚½‚Ì‚Åclick‚ÆkeyupƒCƒxƒ“ƒg‚Å”­¶‚³‚¹‚é)
+				var selectOnChangeFunction = function (focusToText) { // é¸æŠè‚¢åˆ‡ã‚Šæ›¿ãˆ(on("change")ã‚¤ãƒ™ãƒ³ãƒˆã ã¨ã€focusã®åˆ¶å¾¡ãŒé›£ã—ã‹ã£ãŸã®ã§clickã¨keyupã‚¤ãƒ™ãƒ³ãƒˆã§ç™ºç”Ÿã•ã›ã‚‹)
 					var v = $("#editting_select").val();
 					if (v && editOptionSelected != v) {
 
-						//$("#editting_input").val(v); // •’Ê‚É val(v) ‚Åİ’è‚·‚é‚Æundo‚ªŒø‚©‚È‚¢BˆÈ‰º‚Ì‚æ‚¤‚É‚·‚é‚ÆŒø‚­‚æ‚¤‚É‚È‚éB
+						//$("#editting_input").val(v); // æ™®é€šã« val(v) ã§è¨­å®šã™ã‚‹ã¨undoãŒåŠ¹ã‹ãªã„ã€‚ä»¥ä¸‹ã®ã‚ˆã†ã«ã™ã‚‹ã¨åŠ¹ãã‚ˆã†ã«ãªã‚‹ã€‚
 						$("#editting_input").focus();
 						$("#editting_input").get(0).selectionStart = 0;
 						$("#editting_input").get(0).selectionEnd = $("#editting_input").val().length;
 						document.execCommand('insertText', false, v);
 
-						// ‚±‚Ì“_‚Å$("#editting_input") ‚ÉƒtƒH[ƒJƒX‚ªˆÚ‚Á‚Ä‚¢‚é‚Ì‚ÅAselect‚É–ß‚·
+						// ã“ã®æ™‚ç‚¹ã§$("#editting_input") ã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ãŒç§»ã£ã¦ã„ã‚‹ã®ã§ã€selectã«æˆ»ã™
 						if (!focusToText) {
 							$("#editting_select").focus();
 						}
@@ -1030,16 +1030,16 @@
 					}
 				};
 
-				$select.on("click", function () { // ƒNƒŠƒbƒN‚Å‘I‘ğˆ‚ğ•ÏX‚µ‚½ê‡Atext‚ÉƒtƒH[ƒJƒX‚ğˆÚ‚·i‘I‘ğˆ•\¦’†‚ÉEnter‚ğ‰Ÿ‚µ‚½ê‡‚àclickƒCƒxƒ“ƒg‚ª”­¶‚·‚éj
+				$select.on("click", function () { // ã‚¯ãƒªãƒƒã‚¯ã§é¸æŠè‚¢ã‚’å¤‰æ›´ã—ãŸå ´åˆã€textã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã‚’ç§»ã™ï¼ˆé¸æŠè‚¢è¡¨ç¤ºä¸­ã«Enterã‚’æŠ¼ã—ãŸå ´åˆã‚‚clickã‚¤ãƒ™ãƒ³ãƒˆãŒç™ºç”Ÿã™ã‚‹ï¼‰
 					selectOnChangeFunction(true);
 				});
-				$select.keyup(function (e) { // –îˆóƒL[‚Å‘I‘ğˆ‚ğ•ÏX‚µ‚½ê‡Aselect‚ÉƒtƒH[ƒJƒX‚ğc‚·
+				$select.keyup(function (e) { // çŸ¢å°ã‚­ãƒ¼ã§é¸æŠè‚¢ã‚’å¤‰æ›´ã—ãŸå ´åˆã€selectã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã‚’æ®‹ã™
 					selectOnChangeFunction(false);
 				});
 
 			}
 
-			// •ÒW‚ğ”½‰f‚·‚é
+			// ç·¨é›†ã‚’åæ˜ ã™ã‚‹
 			function submitTdText($target, val) {
 				editTdTextEnd();
 
@@ -1048,16 +1048,16 @@
 
 				var len = 0 + $target.data('textlen');
 
-				if (key in editText) { // Šù‘¶‚ğ‘‚«Š·‚¦
+				if (key in editText) { // æ—¢å­˜ã‚’æ›¸ãæ›ãˆ
 					console.log("exists.");
-				} else { // V‹K‚Ìê‡‚ÍV‚µ‚­—ñ‚ğ’Ç‰Á
+				} else { // æ–°è¦ã®å ´åˆã¯æ–°ã—ãåˆ—ã‚’è¿½åŠ 
 					len++;
 					$target.data('textlen', len);
 
 					var engines = $target.data('engines');
 					$target.data('engines', engines + "E");
 				}
-				$target.data('text' + (len - 1), val); // ÅŒã‚Ìƒf[ƒ^‚Éİ’è
+				$target.data('text' + (len - 1), val); // æœ€å¾Œã®ãƒ‡ãƒ¼ã‚¿ã«è¨­å®š
 
 				editText[key] = val;
 				console.log(key + ":" + val);
@@ -1068,17 +1068,17 @@
 				updateTitle();
 			}
 
-			// •ÒWI—¹i“ü—Íƒ^ƒO‚ğÁ‚·j“ü—Í‚Í”½‰f‚³‚ê‚È‚¢
+			// ç·¨é›†çµ‚äº†ï¼ˆå…¥åŠ›ã‚¿ã‚°ã‚’æ¶ˆã™ï¼‰å…¥åŠ›ã¯åæ˜ ã•ã‚Œãªã„
 			function editTdTextEnd() {
 				if ($edittingtag) {
-					$edittingtag.parent().text($("#editting_backup").val()); // –ß‚·
+					$edittingtag.parent().text($("#editting_backup").val()); // æˆ»ã™
 					$edittingtag.remove();
 				}
 				$edittingtag = null;
 			}
 
 
-			// ƒNƒŠƒbƒvƒ{[ƒh‚ÉƒeƒLƒXƒg‚ğƒRƒs[
+			// ã‚¯ãƒªãƒƒãƒ—ãƒœãƒ¼ãƒ‰ã«ãƒ†ã‚­ã‚¹ãƒˆã‚’ã‚³ãƒ”ãƒ¼
 			function copyTdText($target) {
 				changeCurrentTd($target);
 
@@ -1093,13 +1093,13 @@
 				$clipboard.remove();
 			}
 
-			// s’Ç‰Á
+			// è¡Œè¿½åŠ 
 			function addTr(data, i) {
 				var name = data[i][0];
 
 				len = data.length;
 
-				// 
+				// æ™‚åˆ»
 				t = parseInt(data[i][2])
 				$timeTd = $("<td>").addClass("time");
 
@@ -1108,46 +1108,46 @@
 				$reltime = $("<span>").addClass("reltime").text(d);
 				$timeTd.append($reltime);
 
-				if (typeof baseDate !== "undefined") { // î•ñ‚ ‚è
+				if (typeof baseDate !== "undefined") { // æ™‚åˆ»æƒ…å ±ã‚ã‚Š
 					d = getTimeStr(baseDate, t);
 					$abstime = $("<span>").addClass("abstime").text(d);
 					$timeTd.append($abstime);
 
-					if ($('#abstime').prop('checked')) { // updateTimeMode‚Æ“¯‚¶‚±‚Æ‚ğ‚µ‚Ä‚¢‚éi‚ªA‚±‚±‚ÅupdateTimeMode‚ğŒÄ‚Ño‚·‚ÆƒKƒ^ƒKƒ^‚·‚éj
+					if ($('#abstime').prop('checked')) { // updateTimeModeã¨åŒã˜ã“ã¨ã‚’ã—ã¦ã„ã‚‹ï¼ˆãŒã€ã“ã“ã§updateTimeModeã‚’å‘¼ã³å‡ºã™ã¨ã‚¬ã‚¿ã‚¬ã‚¿ã™ã‚‹ï¼‰
 						$reltime.css("display", "none");
 					} else {
 						$abstime.css("display", "none");
 					}
 				}
 
-				// ˜bÒ
+				// è©±è€…
 				pv = personalData[name];
 				$nameTd = $("<td>").text($("#person_namesetting_" + pv["hash"]).val()).addClass("name").addClass("person_name_" + pv["hash"]);
-				$nameTd.css("display", $('#showname').prop('checked') ? "table-cell" : "none"); // updateShowNameMode ‚Æ“¯‚¶‚±‚Æ‚ğ‚µ‚Ä‚¢‚éi‚ªA‚±‚±‚ÅupdateShowNameMode‚ğŒÄ‚Ño‚·‚ÆƒKƒ^ƒKƒ^‚·‚éj
+				$nameTd.css("display", $('#showname').prop('checked') ? "table-cell" : "none"); // updateShowNameMode ã¨åŒã˜ã“ã¨ã‚’ã—ã¦ã„ã‚‹ï¼ˆãŒã€ã“ã“ã§updateShowNameModeã‚’å‘¼ã³å‡ºã™ã¨ã‚¬ã‚¿ã‚¬ã‚¿ã™ã‚‹ï¼‰
 
-				// Ä¶ƒ{ƒ^ƒ“
+				// å†ç”Ÿãƒœã‚¿ãƒ³
 				var playTdId = "play_" + i;
-				var filename = data[i][1].replaceAll('#', '%23'); // ‰¹ºƒtƒ@ƒCƒ‹–¼‚Ì # ‚ğƒGƒ“ƒR[ƒhi‚±‚ê‚ğc‚·‚Æ³í‚É“Ç‚İ‚Ü‚ê‚È‚¢j
+				var filename = data[i][1].replaceAll('#', '%23'); // éŸ³å£°ãƒ•ã‚¡ã‚¤ãƒ«åã® # ã‚’ã‚¨ãƒ³ã‚³ãƒ¼ãƒ‰ï¼ˆã“ã‚Œã‚’æ®‹ã™ã¨æ­£å¸¸ã«èª­ã¿è¾¼ã¾ã‚Œãªã„ï¼‰
 				$play = $("<td>").addClass("play").attr({ "title": "" }).data('filename', filename).attr({ "id": playTdId }).data('number', i).on("click", function () {
 					play($(this));
 				});
 
-				// Œó•â
+				// å€™è£œ
 				var textTdId = "text_" + i;
 				$textTd = $("<td>").attr({ "id": textTdId }).addClass("text")
-					.on("click", function () { changeCurrentTd($(this)); })	// ƒNƒŠƒbƒN‚Å‘I‘ğ	//	copyTdText($(this));
-					.on("dblclick", function () { editTdTextStart($(this)); })	// ƒ_ƒuƒ‹ƒNƒŠƒbƒN‚Å•ÒW
-					.append($("<div>").addClass("text")) // ƒeƒLƒXƒg–{‘Ì
-					.append($("<span>").addClass("engine")) // ƒGƒ“ƒWƒ“–¼
+					.on("click", function () { changeCurrentTd($(this)); })	// ã‚¯ãƒªãƒƒã‚¯ã§é¸æŠ	//	copyTdText($(this));
+					.on("dblclick", function () { editTdTextStart($(this)); })	// ãƒ€ãƒ–ãƒ«ã‚¯ãƒªãƒƒã‚¯ã§ç·¨é›†
+					.append($("<div>").addClass("text")) // ãƒ†ã‚­ã‚¹ãƒˆæœ¬ä½“
+					.append($("<span>").addClass("engine")) // ã‚¨ãƒ³ã‚¸ãƒ³å
 					;
 
 
-				// ¶–îˆó
+				// å·¦çŸ¢å°
 				$left = $("<td>").attr({ "id": textTdId + "_l" }).addClass("button").data('number', i).addClass("prev").on("click", function () {
 					changeText($(this), -1);
 				});
 
-				// ‰E–îˆó
+				// å³çŸ¢å°
 				$right = $("<td>").attr({ "id": textTdId + "_r" }).addClass("button").data('number', i).addClass("next").on("click", function () {
 					changeText($(this), 1);
 				});
@@ -1156,17 +1156,17 @@
 
 				$tableObj.append(
 					$tr
-						.append($timeTd) // ŠÔ
-						.append($nameTd) // ˜bÒ–¼
+						.append($timeTd) // æ™‚é–“
+						.append($nameTd) // è©±è€…å
 						.append($play)
-						//.append($("<td>").text(data[i][3]).addClass("score")) // ƒXƒRƒA
-						//.append($("<td>").attr({"id":"td1_" + i }).text(data[i][1]).hide()) // ƒtƒ@ƒCƒ‹–¼
+						//.append($("<td>").text(data[i][3]).addClass("score")) // ã‚¹ã‚³ã‚¢
+						//.append($("<td>").attr({"id":"td1_" + i }).text(data[i][1]).hide()) // ãƒ•ã‚¡ã‚¤ãƒ«å
 						.append($left)
 						.append($right)
 						.append($textTd)
 				);
 
-				// 5‚©‚çæ‚ªŒó•â(text<n>‚É‘ã“ü
+				// 5ã‹ã‚‰å…ˆãŒå€™è£œ(text<n>ã«ä»£å…¥
 				var k;
 				for (k = textBase; k < data[i].length; k++) {
 					if (!data[i][k]) {
@@ -1179,16 +1179,16 @@
 					}
 				}
 				var textlen = k - textBase;
-				var current = parseInt(selection[i]); // ‚Ç‚ÌŒó•â‚ğ•\¦‚·‚é‚©‚ğİ’è‚©‚ç“Ç‚İ‚Ş
-				var engines = data[i][textBase - 1].slice(0, textlen); // ƒGƒ“ƒWƒ“‚ÌID‚Ì•¶š—ñiŒó•â‚²‚Æj
+				var current = parseInt(selection[i]); // ã©ã®å€™è£œã‚’è¡¨ç¤ºã™ã‚‹ã‹ã‚’è¨­å®šã‹ã‚‰èª­ã¿è¾¼ã‚€
+				var engines = data[i][textBase - 1].slice(0, textlen); // ã‚¨ãƒ³ã‚¸ãƒ³ã®IDã®æ–‡å­—åˆ—ï¼ˆå€™è£œã”ã¨ï¼‰
 				//console.log("current=" + current + ", engine=" + selection_engine[i]  + " engine_num=" + selection_engine_num[i])
 
-				if (selection_engine[i] && selection_engine[i] != " ") { // ‚±‚ÌƒGƒ“ƒWƒ“‚Ì‰½”Ô–ÚA‚Æ‚¢‚¤î•ñ‚ª‚ ‚Á‚½‚ç‚»‚¿‚ç‚ğ—Dæ
+				if (selection_engine[i] && selection_engine[i] != " ") { // ã“ã®ã‚¨ãƒ³ã‚¸ãƒ³ã®ä½•ç•ªç›®ã€ã¨ã„ã†æƒ…å ±ãŒã‚ã£ãŸã‚‰ãã¡ã‚‰ã‚’å„ªå…ˆ
 					var engine_num = parseInt(selection_engine_num[i]);
-					if (!engine_num) { engine_num = 0; } // ‰½‚©•Ï‚È•¶š‚ª“ü‚Á‚Ä‚½‚ç0‚É‚·‚é
+					if (!engine_num) { engine_num = 0; } // ä½•ã‹å¤‰ãªæ–‡å­—ãŒå…¥ã£ã¦ãŸã‚‰0ã«ã™ã‚‹
 
 					for (var n = 0; n < engines.length; n++) {
-						if (engines[n] == selection_engine[i]) { // ‚±‚ÌƒGƒ“ƒWƒ“‚Ì‰½”Ô–Ú
+						if (engines[n] == selection_engine[i]) { // ã“ã®ã‚¨ãƒ³ã‚¸ãƒ³ã®ä½•ç•ªç›®
 							if (engine_num <= 0) {
 								current = n;
 								break;
@@ -1197,63 +1197,63 @@
 						}
 					}
 				}
-				if (!current) { current = 0; } // ‰½‚©•Ï‚È•¶š‚ª“ü‚Á‚Ä‚½‚ç0‚É‚·‚é
-				if (current >= textlen) { current = 0; } // ŠO‚É‚ ‚Ó‚ê‚Ä‚¢‚Ä‚à0‚É‚·‚é
+				if (!current) { current = 0; } // ä½•ã‹å¤‰ãªæ–‡å­—ãŒå…¥ã£ã¦ãŸã‚‰0ã«ã™ã‚‹
+				if (current >= textlen) { current = 0; } // å¤–ã«ã‚ãµã‚Œã¦ã„ã¦ã‚‚0ã«ã™ã‚‹
 
-				$textTd.find('div.text').text(data[i][textBase + current]) // Œó•â‚ğ•\¦
+				$textTd.find('div.text').text(data[i][textBase + current]) // å€™è£œã‚’è¡¨ç¤º
 				$textTd.data('textlen', textlen);
 				$textTd.data('current', current);
 				$textTd.data('engines', engines);
 				$textTd.attr('title', getEnginName(engines[current]));
 				$textTd.find('span.engine').text(getEnginName(engines[current]))
 
-				// ƒ{ƒ^ƒ“‚ÉA‚¢‚Ü‚Ç‚ÌŒó•â‚ğ•\¦‚µ‚Ä‚¢‚é‚©‚ğo‚·
+				// ãƒœã‚¿ãƒ³ã«ã€ã„ã¾ã©ã®å€™è£œã‚’è¡¨ç¤ºã—ã¦ã„ã‚‹ã‹ã‚’å‡ºã™
 				$left.attr({ "title": (current + 1) + "/" + textlen });
 				$right.attr({ "title": (current + 1) + "/" + textlen });
 
-				// ”F¯‚Å‚«‚½‚©‚Ç‚¤‚©‚ÅƒNƒ‰ƒX‚ğİ’è
+				// èªè­˜ã§ããŸã‹ã©ã†ã‹ã§ã‚¯ãƒ©ã‚¹ã‚’è¨­å®š
 				if (textlen <= 0) {
 					$tr.addClass("notext");
 				} else {
 					$tr.addClass("textexists");
 				}
 
-				// ˜bÒİ’è‚É]‚Á‚Ä•\¦”ñ•\¦‚ğØ‚è‘Ö‚¦
+				// è©±è€…è¨­å®šã«å¾“ã£ã¦è¡¨ç¤ºéè¡¨ç¤ºã‚’åˆ‡ã‚Šæ›¿ãˆ
 				var personalId = "person_" + personalData[name]["hash"];
 				$tr.addClass(personalId);
 				updatePersonLineDisplay($("#" + personalId));
 
-				// ¡‰ñ’Ç‰Á‚µ‚½tr‚ªŒŸõ‚Éƒqƒbƒg‚·‚é‚©‚Ç‚¤‚©‚ğÄŒŸõ
+				// ä»Šå›è¿½åŠ ã—ãŸtrãŒæ¤œç´¢ã«ãƒ’ãƒƒãƒˆã™ã‚‹ã‹ã©ã†ã‹ã‚’å†æ¤œç´¢
 				searchTr(i);
 
-				// Ÿ‚Ìs‚Ö
+				// æ¬¡ã®è¡Œã¸
 				i++;
 				if (i < len) {
 					$('#loading').text("loading... " + Math.ceil(100 * i / len) + "%");
-					setTimeout(addTr, 0, data, i); // ”ñ“¯Šú‚ÌcÀ‘•‚ªcƒ_ƒT‚¢c
+					setTimeout(addTr, 0, data, i); // éåŒæœŸã®â€¦å®Ÿè£…ãŒâ€¦ãƒ€ã‚µã„â€¦
 				} else {
 					//	$('#loading').css("display","none");
 					$('#loading').text("complete! 100%");
 					var $table = $('table');
 					search(true);
 
-					$("#open_download").click(function () { // ƒ[ƒh‚ªŠ®—¹‚µ‚½‚Ì‚ÅAƒ_ƒEƒ“ƒ[ƒh‚Ìƒ_ƒCƒAƒƒO‚ğŠJ‚¯‚é‚æ‚¤‚É‚·‚é
+					$("#open_download").click(function () { // ãƒ­ãƒ¼ãƒ‰ãŒå®Œäº†ã—ãŸã®ã§ã€ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰ã®ãƒ€ã‚¤ã‚¢ãƒ­ã‚°ã‚’é–‹ã‘ã‚‹ã‚ˆã†ã«ã™ã‚‹
 						$("#download").dialog("open");
 					});
-					$("#open_download").css("opacity", "1").css("cursor", "pointer").attr("title", "ƒ_ƒEƒ“ƒ[ƒh(D)");
+					$("#open_download").css("opacity", "1").css("cursor", "pointer").attr("title", "ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰(D)");
 
-					$("#save").click(function () { // ƒ[ƒh‚ªŠ®—¹‚µ‚½‚Ì‚ÅA•Û‘¶ƒ{ƒ^ƒ“‚ªg‚¦‚é‚æ‚¤‚É‚·‚é
+					$("#save").click(function () { // ãƒ­ãƒ¼ãƒ‰ãŒå®Œäº†ã—ãŸã®ã§ã€ä¿å­˜ãƒœã‚¿ãƒ³ãŒä½¿ãˆã‚‹ã‚ˆã†ã«ã™ã‚‹
 						saveEdit();
 					});
-					$("#save").css("opacity", "1").css("cursor", "pointer").attr("title", "•ÒWƒf[ƒ^•Û‘¶(Ctrl+S)");
+					$("#save").css("opacity", "1").css("cursor", "pointer").attr("title", "ç·¨é›†ãƒ‡ãƒ¼ã‚¿ä¿å­˜(Ctrl+S)");
 				}
-				//$("#table").floatThead({ // ƒwƒbƒ_ŒÅ’è‚ğ‚µ‚½‚¯‚Ç‚µ‚È‚­‚Ä‚à‚¢‚¢‚©‚È
+				//$("#table").floatThead({ // ãƒ˜ãƒƒãƒ€å›ºå®šã‚’è©¦ã—ãŸã‘ã©ã—ãªãã¦ã‚‚ã„ã„ã‹ãª
 				//	position: 'absolute'
 				//});
 
 			}
 
-			// ID‚©‚ç‰¹º”F¯ƒGƒ“ƒWƒ“–¼‚ğ•Ô‚·
+			// IDã‹ã‚‰éŸ³å£°èªè­˜ã‚¨ãƒ³ã‚¸ãƒ³åã‚’è¿”ã™
 			function getEnginName(engine) {
 				switch (engine) {
 					case "G": return "Google Speech API";
@@ -1278,7 +1278,7 @@
 				return "";
 			}
 
-			// localStrage‚É•Û‘¶(•Û‘¶‚Å‚«‚éƒTƒCƒY‚ÌãŒÀ‚Íƒuƒ‰ƒEƒUˆË‘¶‚¾‚ªA5MBãŒÀ‚ÌŠÂ‹«‚ª‘½‚¢‚æ‚¤‚È‚Ì‚Å•Û‘¶‚Å‚«‚é‚ÆM‚¶‚é)
+			// localStrageã«ä¿å­˜(ä¿å­˜ã§ãã‚‹ã‚µã‚¤ã‚ºã®ä¸Šé™ã¯ãƒ–ãƒ©ã‚¦ã‚¶ä¾å­˜ã ãŒã€5MBä¸Šé™ã®ç’°å¢ƒãŒå¤šã„ã‚ˆã†ãªã®ã§ä¿å­˜ã§ãã‚‹ã¨ä¿¡ã˜ã‚‹)
 			function saveToLocalStorages(keys, values) {
 				for (i = 0; i < keys.length; i++) {
 					saveToLocalStorage(keys[i], values[i]);
@@ -1293,7 +1293,7 @@
 				}
 			}
 
-			// localStorage‚©‚ç“Ç‚İ‚İ
+			// localStorageã‹ã‚‰èª­ã¿è¾¼ã¿
 			function loadFromLocalStorage(key) {
 				try {
 					return JSON.parse(localStorage.getItem("DisNote_" + key));
@@ -1302,7 +1302,7 @@
 				}
 			}
 
-			// İ’è•Û‘¶iDisNOTE‘S‘Ì‚Ìİ’èj
+			// è¨­å®šä¿å­˜ï¼ˆDisNOTEå…¨ä½“ã®è¨­å®šï¼‰
 			var CONFIG_KEY = "CONFIG";
 			function saveConfig() {
 				var config = new Object();
@@ -1319,7 +1319,7 @@
 
 				saveToLocalStorage(CONFIG_KEY, config);
 			}
-			// İ’è“Ç‚İ‚İiDisNOTE‘S‘Ì‚Ìİ’èj
+			// è¨­å®šèª­ã¿è¾¼ã¿ï¼ˆDisNOTEå…¨ä½“ã®è¨­å®šï¼‰
 			function loadConfig() {
 				var config = loadFromLocalStorage(CONFIG_KEY);
 				if (config) {
@@ -1334,7 +1334,7 @@
 					if (config.download_header) { $("#download_header").prop("checked", true); }
 					if (config.download_type) { $("input[name='download_type']").val([config.download_type]); }
 
-				} else { // ‰Šúİ’è
+				} else { // åˆæœŸè¨­å®š
 					$("#showname").prop("checked", true);
 					$("#download_people").prop("checked", true);
 					$("#download_filename").prop("checked", true);
@@ -1343,48 +1343,48 @@
 				}
 			}
 
-			// ƒvƒƒWƒFƒNƒgİ’è•Û‘¶
+			// ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆè¨­å®šä¿å­˜
 			var PROJECT_SETTING_KEY = projectHash + "_PROJECT_SETTING";
 			function saveProjectSetting() {
 				var setting = {};
-				setting["projectname"] = $("#projectname").val(); // ƒvƒƒWƒFƒNƒg–¼
+				setting["projectname"] = $("#projectname").val(); // ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆå
 				saveToLocalStorage(PROJECT_SETTING_KEY, setting);
 			}
-			// ƒvƒƒWƒFƒNƒgİ’è“Ç‚İ‚İ
+			// ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆè¨­å®šèª­ã¿è¾¼ã¿
 			function loadProjectSetting() {
 				var setting = loadFromLocalStorage(PROJECT_SETTING_KEY);
 				$("#projectname").val((setting && "projectname" in setting) ? setting["projectname"] : defaultTitle);
 			}
-			// ˜bÒİ’è•Û‘¶iƒvƒƒWƒFƒNƒg’PˆÊ‚Ìİ’èj
+			// è©±è€…è¨­å®šä¿å­˜ï¼ˆãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆå˜ä½ã®è¨­å®šï¼‰
 			var PERSONAL_SETTING_KEY = projectHash + "_SETTING";
 			function savePersonalSetting() {
 				for (key in personalData) {
 					var pv = personalData[key];
 
-					var personalId = "person_" + pv["hash"]; // •\¦/”ñ•\¦
+					var personalId = "person_" + pv["hash"]; // è¡¨ç¤º/éè¡¨ç¤º
 					pv["show"] = $("#" + personalId).val();
 
-					var nameSettingId = "person_namesetting_" + pv["hash"]; // •\¦–¼
+					var nameSettingId = "person_namesetting_" + pv["hash"]; // è¡¨ç¤ºå
 					pv["displayname"] = $("#" + nameSettingId).val();
 				}
 				saveToLocalStorage(PERSONAL_SETTING_KEY, personalData);
 			}
-			// ˜bÒİ’è“Ç‚İ‚İiƒvƒƒWƒFƒNƒg’PˆÊ‚Ìİ’èj
+			// è©±è€…è¨­å®šèª­ã¿è¾¼ã¿ï¼ˆãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆå˜ä½ã®è¨­å®šï¼‰
 			function loadPersonalSetting() {
 				var setting = loadFromLocalStorage(PERSONAL_SETTING_KEY);
 				for (key in setting) {
 					var pv = setting[key];
 
-					var personalId = "person_" + pv["hash"]; // •\¦/”ñ•\¦(hidden‚Æcheckbox—¼•û‚É”½‰f)
+					var personalId = "person_" + pv["hash"]; // è¡¨ç¤º/éè¡¨ç¤º(hiddenã¨checkboxä¸¡æ–¹ã«åæ˜ )
 					$("#" + personalId).val(pv["show"]);
 					$("#" + personalId + "_temp").prop("checked", (pv["show"] != "false"));
 
-					var nameSettingId = "person_namesetting_" + pv["hash"]; // •\¦–¼
+					var nameSettingId = "person_namesetting_" + pv["hash"]; // è¡¨ç¤ºå
 					$("#" + nameSettingId).val(pv["displayname"]);
 				}
 			}
 
-			// s‚²‚Æ‚ÌŒó•â‘I‘ğİ’è•Û‘¶i‘€ì‚Ì‚½‚Ñ‚É•Û‘¶‚·‚é‚Æ•Û‘¶•p“x‚ª‚‚­‚È‚é‚Ì‚ÅAÅŒã‚Ì‘€ì‚©‚çN•bŒã‚É•Û‘¶‚·‚é‚æ‚¤‚É‚·‚éj
+			// è¡Œã”ã¨ã®å€™è£œé¸æŠè¨­å®šä¿å­˜ï¼ˆæ“ä½œã®ãŸã³ã«ä¿å­˜ã™ã‚‹ã¨ä¿å­˜é »åº¦ãŒé«˜ããªã‚‹ã®ã§ã€æœ€å¾Œã®æ“ä½œã‹ã‚‰Nç§’å¾Œã«ä¿å­˜ã™ã‚‹ã‚ˆã†ã«ã™ã‚‹ï¼‰
 			var PROJECT_SELECTION_KEY = projectHash + "_SELECTION";
 			var PROJECT_SELECTION_ENGINE_KEY = projectHash + "_ENGINE_SELECTION";
 			var PROJECT_SELECTION_ENGINE_NUM_KEY = projectHash + "_ENGINE_NUM_SELECTION";
@@ -1399,45 +1399,45 @@
 					[{ "selection_engine": selection_engine.join("") }, { "selection_engine_num": selection_engine_num.join("") }]
 				);
 			}
-			// s‚²‚Æ‚ÌŒó•â‘I‘ğİ’è“Ç‚İ‚İ
-			function loadProjectSelection() { // ‰½”Ô–Ú‚ÌŒó•â‚ğ•\¦‚µ‚Ä‚¢‚é‚©i‹Œƒo[ƒWƒ‡ƒ“‚Å‚Ì‹L˜^•û–@j
+			// è¡Œã”ã¨ã®å€™è£œé¸æŠè¨­å®šèª­ã¿è¾¼ã¿
+			function loadProjectSelection() { // ä½•ç•ªç›®ã®å€™è£œã‚’è¡¨ç¤ºã—ã¦ã„ã‚‹ã‹ï¼ˆæ—§ãƒãƒ¼ã‚¸ãƒ§ãƒ³ã§ã®è¨˜éŒ²æ–¹æ³•ï¼‰
 				var s = loadFromLocalStorage(PROJECT_SELECTION_KEY);
 				var s2;
 				if (s && s["selection"]) {
-					s2 = s["selection"].split(""); // •¶š—ñ‚Å“ü‚Á‚Ä‚¢‚é‚Ì‚ÅA1•¶š‚¸‚Â‚Ì”z—ñ‚É‚·‚é
+					s2 = s["selection"].split(""); // æ–‡å­—åˆ—ã§å…¥ã£ã¦ã„ã‚‹ã®ã§ã€1æ–‡å­—ãšã¤ã®é…åˆ—ã«ã™ã‚‹
 				} else {
 					s2 = new Array();
 				}
 
-				for (var i = s2.length; i < data.length; i++) { // –¢’è‹`•”•ª‚É0‚ğ‹l‚ß‚é
+				for (var i = s2.length; i < data.length; i++) { // æœªå®šç¾©éƒ¨åˆ†ã«0ã‚’è©°ã‚ã‚‹
 					s2.push("0");
 				}
 				return s2;
 			}
-			function loadProjectSelectionEngine() { // ‚Ç‚ÌƒGƒ“ƒWƒ“‚ÌŒ‹‰Ê‚ğ•\¦‚µ‚Ä‚¢‚é‚©
+			function loadProjectSelectionEngine() { // ã©ã®ã‚¨ãƒ³ã‚¸ãƒ³ã®çµæœã‚’è¡¨ç¤ºã—ã¦ã„ã‚‹ã‹
 				var s = loadFromLocalStorage(PROJECT_SELECTION_ENGINE_KEY);
 				var s2;
 				if (s && s["selection_engine"]) {
-					s2 = s["selection_engine"].split(""); // •¶š—ñ‚Å“ü‚Á‚Ä‚¢‚é‚Ì‚ÅA1•¶š‚¸‚Â‚Ì”z—ñ‚É‚·‚é
+					s2 = s["selection_engine"].split(""); // æ–‡å­—åˆ—ã§å…¥ã£ã¦ã„ã‚‹ã®ã§ã€1æ–‡å­—ãšã¤ã®é…åˆ—ã«ã™ã‚‹
 				} else {
 					s2 = new Array();
 				}
 
-				for (var i = s2.length; i < data.length; i++) { // –¢’è‹`•”•ª‚É" "‚ğ‹l‚ß‚é
+				for (var i = s2.length; i < data.length; i++) { // æœªå®šç¾©éƒ¨åˆ†ã«" "ã‚’è©°ã‚ã‚‹
 					s2.push(" ");
 				}
 				return s2;
 			}
-			function loadProjectSelectionEngineNum() { // ƒGƒ“ƒWƒ“‚Ì’†‚ÌA‰½”Ô–Ú‚ÌŒó•â‚ğ•\¦‚µ‚Ä‚¢‚é‚©
+			function loadProjectSelectionEngineNum() { // ã‚¨ãƒ³ã‚¸ãƒ³ã®ä¸­ã®ã€ä½•ç•ªç›®ã®å€™è£œã‚’è¡¨ç¤ºã—ã¦ã„ã‚‹ã‹
 				var s = loadFromLocalStorage(PROJECT_SELECTION_ENGINE_NUM_KEY);
 				var s2;
 				if (s && s["selection_engine_num"]) {
-					s2 = s["selection_engine_num"].split(""); // •¶š—ñ‚Å“ü‚Á‚Ä‚¢‚é‚Ì‚ÅA1•¶š‚¸‚Â‚Ì”z—ñ‚É‚·‚é
+					s2 = s["selection_engine_num"].split(""); // æ–‡å­—åˆ—ã§å…¥ã£ã¦ã„ã‚‹ã®ã§ã€1æ–‡å­—ãšã¤ã®é…åˆ—ã«ã™ã‚‹
 				} else {
 					s2 = new Array();
 				}
 
-				for (var i = s2.length; i < data.length; i++) { // –¢’è‹`•”•ª‚É" "‚ğ‹l‚ß‚é
+				for (var i = s2.length; i < data.length; i++) { // æœªå®šç¾©éƒ¨åˆ†ã«" "ã‚’è©°ã‚ã‚‹
 					s2.push("0");
 				}
 				return s2;
@@ -1447,25 +1447,25 @@
 				document.title = (edited ? "(*)" : "") + $("#projectname").val() + " DisNOTE";
 			}
 
-			// ƒtƒ@ƒCƒ‹‚Ìƒhƒ‰ƒbƒO•ƒhƒƒbƒv
-			$(document).on("dragover", function (e) { // ƒtƒ@ƒCƒ‹‚ğƒhƒ‰ƒbƒO‚µ‚½‚Æ‚«‚ÉA’Êí‚Ì“®‚«iƒtƒ@ƒCƒ‹‚ğ•Êƒ^ƒu‚ÅŠJ‚­j‚ğ‚µ‚È‚¢‚æ‚¤‚É‚·‚é
+			// ãƒ•ã‚¡ã‚¤ãƒ«ã®ãƒ‰ãƒ©ãƒƒã‚°ï¼†ãƒ‰ãƒ­ãƒƒãƒ—
+			$(document).on("dragover", function (e) { // ãƒ•ã‚¡ã‚¤ãƒ«ã‚’ãƒ‰ãƒ©ãƒƒã‚°ã—ãŸã¨ãã«ã€é€šå¸¸ã®å‹•ãï¼ˆãƒ•ã‚¡ã‚¤ãƒ«ã‚’åˆ¥ã‚¿ãƒ–ã§é–‹ãï¼‰ã‚’ã—ãªã„ã‚ˆã†ã«ã™ã‚‹
 				e.preventDefault();
 			});
 
-			$(document).on("dragenter", function (e) { // ƒtƒ@ƒCƒ‹‚ğƒhƒ‰ƒbƒO‚Å‚«‚»‚¤‚È•µˆÍ‹C‚É‚·‚é
+			$(document).on("dragenter", function (e) { // ãƒ•ã‚¡ã‚¤ãƒ«ã‚’ãƒ‰ãƒ©ãƒƒã‚°ã§ããã†ãªé›°å›²æ°—ã«ã™ã‚‹
 				e.preventDefault();
 				$("#draggable").css("display", "block");
 				//console.log(e.originalEvent.dataTransfer.items[0].type);
 			});
-			$("#draggable").on("dragleave", function (e) { // dragenter‚Ìó‘Ô‚ğ‰ğœ
+			$("#draggable").on("dragleave", function (e) { // dragenterã®çŠ¶æ…‹ã‚’è§£é™¤
 				$("#draggable").css("display", "none");
 				e.preventDefault();
 			});
-			$("#draggable_close").on("click", function (e) { // ƒNƒ[ƒYi‰½‚©‚ÌŒ´ˆö‚Åƒhƒ‰ƒbƒO‚Ì‰æ–Ê‚ªÁ‚¦–³‚­‚È‚Á‚½ê‡‚Ég‚¤j
+			$("#draggable_close").on("click", function (e) { // ã‚¯ãƒ­ãƒ¼ã‚ºï¼ˆä½•ã‹ã®åŸå› ã§ãƒ‰ãƒ©ãƒƒã‚°ã®ç”»é¢ãŒæ¶ˆãˆç„¡ããªã£ãŸå ´åˆã«ä½¿ã†ï¼‰
 				$("#draggable").css("display", "none");
 			});
 
-			// •ÒWƒf[ƒ^“Ç‚İ‚İ(key=td‚Ìid,value=•ÒWƒeƒLƒXƒg ‚Ì«‘ƒf[ƒ^) 
+			// ç·¨é›†ãƒ‡ãƒ¼ã‚¿èª­ã¿è¾¼ã¿(key=tdã®id,value=ç·¨é›†ãƒ†ã‚­ã‚¹ãƒˆ ã®è¾æ›¸ãƒ‡ãƒ¼ã‚¿) 
 			function loadEditData(editText) {
 				$("#draggable").css("cursor", "wait");
 				var keys = Object.keys(editText);
@@ -1473,9 +1473,9 @@
 
 				for (key of keys) {
 					$target = $("#" + key);
-					if ($target[0]) { // Šù‚ÉƒeƒLƒXƒgs‚ª‘¶İ‚·‚éê‡
-						submitTdText($target, editText[key]); // İ’è
-						delete editText[key]; // “Ç‚İ‚Şƒf[ƒ^‚©‚çœŠO
+					if ($target[0]) { // æ—¢ã«ãƒ†ã‚­ã‚¹ãƒˆè¡ŒãŒå­˜åœ¨ã™ã‚‹å ´åˆ
+						submitTdText($target, editText[key]); // è¨­å®š
+						delete editText[key]; // èª­ã¿è¾¼ã‚€ãƒ‡ãƒ¼ã‚¿ã‹ã‚‰é™¤å¤–
 						console.log(key);
 					} else {
 						break;
@@ -1483,17 +1483,17 @@
 				}
 
 				if (Object.keys(editText).length > 0) {
-					setTimeout(loadEditData, 100, editText); // ‚Ü‚¾datas‚ªì¬‚µ‚«‚Á‚Ä‚¢‚È‚¢‚Ì‚ÅA”ñ“¯Šú‚Å­‚µ‘Ò‚Á‚ÄÄ“Ç‚İ‚İ
+					setTimeout(loadEditData, 100, editText); // ã¾ã dataè¡ŒãŒä½œæˆã—ãã£ã¦ã„ãªã„ã®ã§ã€éåŒæœŸã§å°‘ã—å¾…ã£ã¦å†èª­ã¿è¾¼ã¿
 				} else {
 					$("#draggable").css("display", "none");
 					$("#draggable").css("cursor", "auto");
-					//alert("•ÒWƒf[ƒ^‚ğ“Ç‚İ‚İ‚Ü‚µ‚½");
-					setEdited(false); // ‰æ–Ê”½‰f’†‚É edited ‚ªtrue‚É‚È‚é‚Ì‚ÅA‚±‚±‚Åƒtƒ‰ƒO‚ğ~‚ë‚·
+					//alert("ç·¨é›†ãƒ‡ãƒ¼ã‚¿ã‚’èª­ã¿è¾¼ã¿ã¾ã—ãŸ");
+					setEdited(false); // ç”»é¢åæ˜ ä¸­ã« edited ãŒtrueã«ãªã‚‹ã®ã§ã€ã“ã“ã§ãƒ•ãƒ©ã‚°ã‚’é™ã‚ã™
 					updateTitle();
 				}
 			}
 
-			// •ÒWƒtƒ@ƒCƒ‹‚Ì“Ç‚İ‚İiˆø”Fjson•¶š—ñi–¢parsejj
+			// ç·¨é›†ãƒ•ã‚¡ã‚¤ãƒ«ã®èª­ã¿è¾¼ã¿ï¼ˆå¼•æ•°ï¼šjsonæ–‡å­—åˆ—ï¼ˆæœªparseï¼‰ï¼‰
 			function loadEditFile(filestr) {
 
 				try {
@@ -1502,19 +1502,19 @@
 					if (file.projectHash == projectHash) {
 						editTextTmp = file.editText;
 						loadEditData(file.editText);
-						return; // ³í‚É“Ç‚İ‚İŠJn
+						return; // æ­£å¸¸ã«èª­ã¿è¾¼ã¿é–‹å§‹
 					} else {
-						result = "•ÒWƒtƒ@ƒCƒ‹‚Ì“Ç‚İ‚İ‚É¸”s‚µ‚Ü‚µ‚½Bˆá‚¤‰¹ºƒtƒ@ƒCƒ‹‚Ì•ÒWƒtƒ@ƒCƒ‹‚Å‚·B";
+						result = "ç·¨é›†ãƒ•ã‚¡ã‚¤ãƒ«ã®èª­ã¿è¾¼ã¿ã«å¤±æ•—ã—ã¾ã—ãŸã€‚é•ã†éŸ³å£°ãƒ•ã‚¡ã‚¤ãƒ«ã®ç·¨é›†ãƒ•ã‚¡ã‚¤ãƒ«ã§ã™ã€‚";
 					}
 
 				} catch (error) {
-					result = "•ÒWƒtƒ@ƒCƒ‹‚Ì“Ç‚İ‚İ‚É¸”s‚µ‚Ü‚µ‚½Bjsonƒtƒ@ƒCƒ‹‚Å‚Í‚ ‚è‚Ü‚¹‚ñB";
+					result = "ç·¨é›†ãƒ•ã‚¡ã‚¤ãƒ«ã®èª­ã¿è¾¼ã¿ã«å¤±æ•—ã—ã¾ã—ãŸã€‚jsonãƒ•ã‚¡ã‚¤ãƒ«ã§ã¯ã‚ã‚Šã¾ã›ã‚“ã€‚";
 				}
 				$("#draggable").css("display", "none");
 				alert(result);
 			}
 
-			$(document).on("drop", function (e) { // jsonƒtƒ@ƒCƒ‹‚ğdrop
+			$(document).on("drop", function (e) { // jsonãƒ•ã‚¡ã‚¤ãƒ«ã‚’drop
 				e.preventDefault();
 
 				var reader = new FileReader();
@@ -1527,33 +1527,33 @@
 			});
 
 			if (!isElectron) {
-				$(window).on("beforeunload", function () { // –¢•Û‘¶‚Åƒy[ƒW‚ğ”²‚¯‚æ‚¤‚Æ‚µ‚½‚çŠm”F(electron‚Ìê‡‚Í©‘O‚ÅŠm”F‚·‚é)
+				$(window).on("beforeunload", function () { // æœªä¿å­˜ã§ãƒšãƒ¼ã‚¸ã‚’æŠœã‘ã‚ˆã†ã¨ã—ãŸã‚‰ç¢ºèª(electronã®å ´åˆã¯è‡ªå‰ã§ç¢ºèªã™ã‚‹)
 					if (edited) {
-						return "Šm”F";
+						return "ç¢ºèª";
 					}
 				});
 			}
 
 
-			// --- ‚±‚±‚©‚çƒy[ƒW“Ç‚İ‚İI—¹‚Ìˆ— ---
+			// --- ã“ã“ã‹ã‚‰ãƒšãƒ¼ã‚¸èª­ã¿è¾¼ã¿çµ‚äº†æ™‚ã®å‡¦ç† ---
 			var data = results;
 			$tableObj = $("#tbody");
 			var selection = loadProjectSelection();
 			var selection_engine = loadProjectSelectionEngine();
 			var selection_engine_num = loadProjectSelectionEngineNum();
 
-			if (typeof baseDate === "undefined") { // craig‚ÌŠJnŠÔî•ñ‚ª‚È‚¢ê‡A•\¦‚Ìcheckbox•\¦‚µ‚È‚¢
+			if (typeof baseDate === "undefined") { // craigã®é–‹å§‹æ™‚é–“æƒ…å ±ãŒãªã„å ´åˆã€æ™‚åˆ»è¡¨ç¤ºã®checkboxè¡¨ç¤ºã—ãªã„
 				$("#abstime").prop("disabled", true);
 				$("#timelabel").css("display", "none")
 			}
 
-			// ˜bÒİ’è‰æ–Ê‚Ì•\‚ğì¬
+			// è©±è€…è¨­å®šç”»é¢ã®è¡¨ã‚’ä½œæˆ
 			for (key in personalData) {
 				var pv = personalData[key];
 
 				var personalId = "person_" + pv["hash"];
-				$input = $("<input>").prop("type", "checkbox").prop("id", personalId + "_temp").prop("checked", true); // checkbox‚Å•\¦”ñ•\¦‚ğØ‚è‘Ö‚¦‚é‚ªA‰æ–Ê‚ğ•Â‚¶‚é‚Ü‚Å”½‰f‚µ‚È‚¢
-				$hidden = $("<input>").prop("type", "hidden").prop("id", personalId).addClass("person_input").val($input.prop("checked")); // ‚±‚¿‚ç‚ªİ’è’l‚Ì–{‘Ì
+				$input = $("<input>").prop("type", "checkbox").prop("id", personalId + "_temp").prop("checked", true); // checkboxã§è¡¨ç¤ºéè¡¨ç¤ºã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹ãŒã€ç”»é¢ã‚’é–‰ã˜ã‚‹ã¾ã§åæ˜ ã—ãªã„
+				$hidden = $("<input>").prop("type", "hidden").prop("id", personalId).addClass("person_input").val($input.prop("checked")); // ã“ã¡ã‚‰ãŒè¨­å®šå€¤ã®æœ¬ä½“
 				$checkboxTd = $("<td>").append($("<label>").append($input).append($hidden));
 
 				$filenameTd = $("<td>").append($("<p>").text(pv["orgfile"]).attr({ "title": pv["orgfile"] }).addClass("orgfile"));
@@ -1564,7 +1564,7 @@
 				$("#peopletable").append($("<tr>").append($checkboxTd).append($filenameTd).append($nameTd));
 			}
 
-			// ‰Šú‰»ˆ—
+			// åˆæœŸåŒ–å‡¦ç†
 			loadConfig();
 			loadPersonalSetting();
 			loadProjectSetting();
@@ -1575,7 +1575,7 @@
 			updateTitle();
 			$("#version").text(version);
 
-			mixedMediafile = mixedMediafile.replaceAll('#', '%23'); // ‰¹ºƒtƒ@ƒCƒ‹–¼‚Ì # ‚ğƒGƒ“ƒR[ƒhi‚±‚ê‚ğc‚·‚Æ³í‚É“Ç‚İ‚Ü‚ê‚È‚¢j
+			mixedMediafile = mixedMediafile.replaceAll('#', '%23'); // éŸ³å£°ãƒ•ã‚¡ã‚¤ãƒ«åã® # ã‚’ã‚¨ãƒ³ã‚³ãƒ¼ãƒ‰ï¼ˆã“ã‚Œã‚’æ®‹ã™ã¨æ­£å¸¸ã«èª­ã¿è¾¼ã¾ã‚Œãªã„ï¼‰
 			$("#orgmedia").attr({ "src": mixedMediafile });
 			if (mixedMediaIsMovie) {
 				$("#movieThumbnail").attr({ "src": mixedMediafile });
@@ -1585,7 +1585,7 @@
 				$(".movieThumbnail").css("display", "none")
 			}
 
-			// ”F¯Œ‹‰Ês‚Ì’Ç‰Á‚ğn‚ß‚é
+			// èªè­˜çµæœè¡Œã®è¿½åŠ ã‚’å§‹ã‚ã‚‹
 			addTr(data, 0);
 
 		});
@@ -1605,7 +1605,7 @@
 			<div id="projectsetting" style="display:none">
 				<div class="group">
 					<div>
-						<span class="caption">ƒvƒƒWƒFƒNƒg–¼</span>
+						<span class="caption">ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆå</span>
 					</div>
 					<div style="text-align: right;margin-bottom:3px;width:100%;">
 						<input type="text" id="projectname" style="width:300px" />
@@ -1613,128 +1613,128 @@
 				</div>
 				<div class="group">
 					<div>
-						<span class="caption">˜bÒİ’è</span>
+						<span class="caption">è©±è€…è¨­å®š</span>
 					</div>
 					<table id="peopletable">
 						<tr>
-							<th>•\¦</th>
-							<th>‰¹ºƒtƒ@ƒCƒ‹–¼</th>
-							<th>–¼‘O</th>
+							<th>è¡¨ç¤º</th>
+							<th>éŸ³å£°ãƒ•ã‚¡ã‚¤ãƒ«å</th>
+							<th>åå‰</th>
 						</tr>
 
 					</table>
 				</div>
-				<!-- <input type="button" id="switch_people" value="•Â‚¶‚é"> -->
+				<!-- <input type="button" id="switch_people" value="é–‰ã˜ã‚‹"> -->
 			</div>
 
 			<div id="help" style="display:none">
 				<div>
-					<span class="caption">’Êí</span>
+					<span class="caption">é€šå¸¸</span>
 					<table class="helptable">
 						<tr>
 							<th>Key</th>
-							<th>à–¾</th>
+							<th>èª¬æ˜</th>
 						</tr>
 						<tr>
 							<td>Enter</td>
-							<td>‘I‘ğƒ‚[ƒhON</td>
+							<td>é¸æŠãƒ¢ãƒ¼ãƒ‰ON</td>
 						</tr>
 						<tr>
 							<td>Ctrl+S</td>
 							<td>
-								<div class="icon save"></div>•ÒWƒf[ƒ^•Û‘¶
+								<div class="icon save"></div>ç·¨é›†ãƒ‡ãƒ¼ã‚¿ä¿å­˜
 							</td>
 						</tr>
 						<tr>
 							<td>D</td>
 							<td>
-								<div class="icon download"></div>ƒ_ƒEƒ“ƒ[ƒh
+								<div class="icon download"></div>ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰
 							</td>
 						</tr>
 						<tr>
 							<td>P</td>
 							<td>
-								<div class="icon people"></div>ƒvƒƒWƒFƒNƒgİ’è
+								<div class="icon people"></div>ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆè¨­å®š
 							</td>
 						</tr>
 						<tr>
 							<td>F,F3</td>
 							<td>
-								<div class="icon search"></div>ŒŸõ
+								<div class="icon search"></div>æ¤œç´¢
 							</td>
 						</tr>
 						<tr>
 							<td>H</td>
 							<td>
-								<div class="icon help"></div>‚±‚Ì‰æ–Ê‚ğ•\¦
+								<div class="icon help"></div>ã“ã®ç”»é¢ã‚’è¡¨ç¤º
 							</td>
 						</tr>
 						<tr>
 							<td>Q</td>
-							<td><input type="checkbox" disabled checked>˜bÒ•\¦</td>
+							<td><input type="checkbox" disabled checked>è©±è€…è¡¨ç¤º</td>
 						</tr>
 						<tr>
 							<td>S</td>
-							<td><input type="checkbox" disabled checked>”F¯‚Å‚«‚È‚©‚Á‚½s‚ğ•\¦</td>
+							<td><input type="checkbox" disabled checked>èªè­˜ã§ããªã‹ã£ãŸè¡Œã‚’è¡¨ç¤º</td>
 						</tr>
 						<tr>
 							<td>T</td>
-							<td><input type="checkbox" disabled checked>•\¦ <span
-									style="font-size:small">¦î•ñ‚ª‚ ‚éê‡‚Ì‚İ</span></td>
+							<td><input type="checkbox" disabled checked>æ™‚åˆ»è¡¨ç¤º <span
+									style="font-size:small">â€»æ™‚åˆ»æƒ…å ±ãŒã‚ã‚‹å ´åˆã®ã¿</span></td>
 						</tr>
 						<tr>
 							<td>A</td>
-							<td><input type="checkbox" disabled checked>˜A‘±Ä¶</td>
+							<td><input type="checkbox" disabled checked>é€£ç¶šå†ç”Ÿ</td>
 						</tr>
 					</table>
 				</div>
 				<div>
-					<span class="caption">‘I‘ğƒ‚[ƒh</span>
+					<span class="caption">é¸æŠãƒ¢ãƒ¼ãƒ‰</span>
 					<table class="helptable">
 						<tr>
 							<th>Key</th>
-							<th>à–¾</th>
+							<th>èª¬æ˜</th>
 						</tr>
 						<tr>
 							<td>Enter,F2</td>
-							<td>•ÒWƒ‚[ƒhŠJn</td>
+							<td>ç·¨é›†ãƒ¢ãƒ¼ãƒ‰é–‹å§‹</td>
 						</tr>
 						<tr>
 							<td>ESC</td>
-							<td>‘I‘ğƒ‚[ƒhOFF</td>
+							<td>é¸æŠãƒ¢ãƒ¼ãƒ‰OFF</td>
 						</tr>
 						<tr>
-							<td>ª«</td>
-							<td>s‘I‘ğ</td>
+							<td>â†‘â†“</td>
+							<td>è¡Œé¸æŠ</td>
 						</tr>
 						<tr>
-							<td>©¨</td>
-							<td>Œó•â‘I‘ğ</td>
+							<td>â†â†’</td>
+							<td>å€™è£œé¸æŠ</td>
 						</tr>
 						<tr>
 							<td>Space</td>
-							<td>Ä¶/’â~</td>
+							<td>å†ç”Ÿ/åœæ­¢</td>
 						</tr>
 						<tr>
 							<td>C</td>
-							<td>ƒRƒs[</td>
+							<td>ã‚³ãƒ”ãƒ¼</td>
 						</tr>
 					</table>
 				</div>
 				<div>
-					<span class="caption">•ÒWƒ‚[ƒh</span>
+					<span class="caption">ç·¨é›†ãƒ¢ãƒ¼ãƒ‰æ™‚</span>
 					<table class="helptable">
 						<tr>
 							<th>Key</th>
-							<th>à–¾</th>
+							<th>èª¬æ˜</th>
 						</tr>
 						<tr>
 							<td>Enter</td>
-							<td>Šm’è</td>
+							<td>ç¢ºå®š</td>
 						</tr>
 						<tr>
 							<td>ESC</td>
-							<td>•ÒW”jŠü</td>
+							<td>ç·¨é›†ç ´æ£„</td>
 						</tr>
 					</table>
 
@@ -1748,94 +1748,94 @@
 			<div id="download" style="display:none">
 				<div class="group">
 					<div>
-						<span class="caption">‚ä‚Á‚­‚èMovieMaker4‘ä–{Œ`® ƒ_ƒEƒ“ƒ[ƒh</span>
+						<span class="caption">ã‚†ã£ãã‚ŠMovieMaker4å°æœ¬å½¢å¼ ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰</span>
 					</div>
 					<div class="dlbtn">
-						<a href="https://roji3.jpn.org/disnote/output.html#ymm4csv" target="_blank" class="blank">à–¾</a>@
+						<a href="https://roji3.jpn.org/disnote/output.html#ymm4csv" target="_blank" class="blank">èª¬æ˜</a>ã€€
 						<span id="download_ymm4" class="download">
-							<span href="javascript:void(0)">ƒ_ƒEƒ“ƒ[ƒh</span>
+							<span href="javascript:void(0)">ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰</span>
 						</span>
 					</div>
 				</div>
 				<div class="group">
 					<div>
-						<span class="caption">‚ä‚Á‚­‚èMovieMaker4ƒvƒƒWƒFƒNƒgƒtƒ@ƒCƒ‹ •Û‘¶</span>
+						<span class="caption">ã‚†ã£ãã‚ŠMovieMaker4ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆãƒ•ã‚¡ã‚¤ãƒ« ä¿å­˜</span>
 					</div>
 					<div>
-						<span id="ymm4projectInfo">xxx‚É•Û‘¶‚³‚ê‚Ü‚·</span>
+						<span id="ymm4projectInfo">xxxã«ä¿å­˜ã•ã‚Œã¾ã™</span>
 
 						<table class="helptable">
 							<tr>
 								<td>
 									<label><input id="exec_ymm4" class="ymm4project"
-											type="checkbox">‚ä‚Á‚­‚èMovieMaker4‚ÅŠJ‚­i—vŠÖ˜A•t‚¯j</label>
+											type="checkbox">ã‚†ã£ãã‚ŠMovieMaker4ã§é–‹ãï¼ˆè¦é–¢é€£ä»˜ã‘ï¼‰</label>
 								</td>
 							</tr>
 							<tr>
 								<td>
 									<label><input id="open_ymm4projectfolder" class="ymm4project"
-											type="checkbox">•Û‘¶æ‚ÌƒtƒHƒ‹ƒ_‚ğŠJ‚­</label>
+											type="checkbox">ä¿å­˜å…ˆã®ãƒ•ã‚©ãƒ«ãƒ€ã‚’é–‹ã</label>
 								</td>
 							</tr>
 						</table>
 					</div>
 					<div class="dlbtn">
-						<a href="https://roji3.jpn.org/disnote/output.html#ymm4prj" target="_blank" class="blank">à–¾</a>@
+						<a href="https://roji3.jpn.org/disnote/output.html#ymm4prj" target="_blank" class="blank">èª¬æ˜</a>ã€€
 						<span id="download_ymm4_project" class="download ymm4project">
-							<span href="javascript:void(0)">•Û‘¶</span>
+							<span href="javascript:void(0)">ä¿å­˜</span>
 						</span>
 					</div>
 				</div>
 				<div class="group">
 					<div>
-						<span class="caption">ƒJƒXƒ^ƒ€ƒ_ƒEƒ“ƒ[ƒh</span>
+						<span class="caption">ã‚«ã‚¹ã‚¿ãƒ ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰</span>
 
 						<table class="helptable">
 							<tr>
-								<td>˜bÒ</td>
+								<td>è©±è€…</td>
 								<td>
-									<label><input id="download_people" type="checkbox">o—Í‚·‚é</label>
+									<label><input id="download_people" type="checkbox">å‡ºåŠ›ã™ã‚‹</label>
 								</td>
 							</tr>
 							<tr>
-								<td>ƒtƒ@ƒCƒ‹–¼</td>
+								<td>ãƒ•ã‚¡ã‚¤ãƒ«å</td>
 								<td>
-									<label><input id="download_filename" type="checkbox">o—Í‚·‚é</label>
+									<label><input id="download_filename" type="checkbox">å‡ºåŠ›ã™ã‚‹</label>
 								</td>
 							</tr>
 							<tr>
-								<td>ŠÔ</td>
+								<td>æ™‚é–“</td>
 								<td>
-									<label><input id="download_time" type="checkbox">o—Í‚·‚é</label>
+									<label><input id="download_time" type="checkbox">å‡ºåŠ›ã™ã‚‹</label>
 								</td>
 							</tr>
 							<tr>
-								<td>Œó•â</td>
+								<td>å€™è£œ</td>
 								<td>
-									<label><input name="download_text" type="radio" value="one">•\¦’†‚ÌŒó•â‚Ì‚İo—Í‚·‚é</label><br>
+									<label><input name="download_text" type="radio" value="one">è¡¨ç¤ºä¸­ã®å€™è£œã®ã¿å‡ºåŠ›ã™ã‚‹</label><br>
 									<label><input name="download_text" type="radio" value="all"
-											checked>‚·‚×‚Ä‚ÌŒó•â‚ğo—Í‚·‚é</label>
+											checked>ã™ã¹ã¦ã®å€™è£œã‚’å‡ºåŠ›ã™ã‚‹</label>
 								</td>
 							</tr>
 							<tr>
-								<td>ƒwƒbƒ_s</td>
+								<td>ãƒ˜ãƒƒãƒ€è¡Œ</td>
 								<td>
-									<label><input id="download_header" type="checkbox">o—Í‚·‚é</label>
+									<label><input id="download_header" type="checkbox">å‡ºåŠ›ã™ã‚‹</label>
 								</td>
 							</tr>
 							<tr>
-								<td>o—ÍŒ`®</td>
+								<td>å‡ºåŠ›å½¢å¼</td>
 								<td>
 									<label><input name="download_type" type="radio" value="csv" checked>CSV</label><br>
-									<label><input name="download_type" type="radio" value="txt">ƒ^ƒu‹æØ‚ètext</label>
+									<label><input name="download_type" type="radio" value="txt">ã‚¿ãƒ–åŒºåˆ‡ã‚Štext</label>
 								</td>
 							</tr>
 						</table>
 					</div>
 					<div class="dlbtn">
-						<a href="https://roji3.jpn.org/disnote/output.html#csv" target="_blank" class="blank">à–¾</a>@
+						<a href="https://roji3.jpn.org/disnote/output.html#csv" target="_blank" class="blank">èª¬æ˜</a>ã€€
 						<span id="download_custom" class="download">
-							<span href="javascript:void(0)">ƒ_ƒEƒ“ƒ[ƒh</span>
+							<span href="javascript:void(0)">ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰</span>
 						</span>
 					</div>
 				</div>
@@ -1843,22 +1843,22 @@
 			</div>
 
 			<div id="draggable" style="display:none">
-				<span id="draggable_close">~</span>
+				<span id="draggable_close">Ã—</span>
 			</div>
 
 			<div class="header">
-				<div id="home" class="push icon home" title="DisNOTEƒz[ƒ€‚É–ß‚é" style="display:none"></div>
-				<div id="save" class="push icon save" title="•ÒWƒf[ƒ^•Û‘¶(Ctrl+S) (¦ƒ[ƒh‚ªŠ®—¹‚·‚é‚Ü‚Å‚¨‘Ò‚¿‚­‚¾‚³‚¢)"
+				<div id="home" class="push icon home" title="DisNOTEãƒ›ãƒ¼ãƒ ã«æˆ»ã‚‹" style="display:none"></div>
+				<div id="save" class="push icon save" title="ç·¨é›†ãƒ‡ãƒ¼ã‚¿ä¿å­˜(Ctrl+S) (â€»ãƒ­ãƒ¼ãƒ‰ãŒå®Œäº†ã™ã‚‹ã¾ã§ãŠå¾…ã¡ãã ã•ã„)"
 					style="opacity:0.5;cursor: auto;"></div>
-				<div id="open_download" class="push icon download" title="ƒ_ƒEƒ“ƒ[ƒh(D) (¦ƒ[ƒh‚ªŠ®—¹‚·‚é‚Ü‚Å‚¨‘Ò‚¿‚­‚¾‚³‚¢)"
+				<div id="open_download" class="push icon download" title="ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰(D) (â€»ãƒ­ãƒ¼ãƒ‰ãŒå®Œäº†ã™ã‚‹ã¾ã§ãŠå¾…ã¡ãã ã•ã„)"
 					style="opacity:0.5;cursor: auto;"></div>
-				<div id="open_projectsetting" class="push icon people" title="ƒvƒƒWƒFƒNƒgİ’è(P)"></div>
+				<div id="open_projectsetting" class="push icon people" title="ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆè¨­å®š(P)"></div>
 				<div id="peoplecount"></div>
 				<div id="search_icon" class="icon search"></div>
 				<div><input type="text" id="search"></div>
 				<div id="search_prev" class="push icon searchbutton"></div>
 				<div id="search_next" class="push icon searchbutton"></div>
-				<div id="open_help" class="push icon help" title="à–¾(H)"></div>
+				<div id="open_help" class="push icon help" title="èª¬æ˜(H)"></div>
 			</div>
 			<span id="search_result"></span>
 
@@ -1870,10 +1870,10 @@
 						</td>
 						<td class="check">
 							<span class="check">
-								<label><input type="checkbox" id="showname"><span>˜bÒ•\¦(Q)</span></label><br>
-								<label><input type="checkbox" id="notext"><span>”F¯‚Å‚«‚È‚©‚Á‚½s‚ğ•\¦(S)</span></label><br>
-								<label id="timelabel"><input type="checkbox" id="abstime"><span>•\¦(T)</span></label>
-								<label><input type="checkbox" id="autoplay"><span>˜A‘±Ä¶(A)</span></label><br>
+								<label><input type="checkbox" id="showname"><span>è©±è€…è¡¨ç¤º(Q)</span></label><br>
+								<label><input type="checkbox" id="notext"><span>èªè­˜ã§ããªã‹ã£ãŸè¡Œã‚’è¡¨ç¤º(S)</span></label><br>
+								<label id="timelabel"><input type="checkbox" id="abstime"><span>æ™‚åˆ»è¡¨ç¤º(T)</span></label>
+								<label><input type="checkbox" id="autoplay"><span>é€£ç¶šå†ç”Ÿ(A)</span></label><br>
 							</span>
 						</td>
 						<td class="orgmedia">
@@ -1893,12 +1893,12 @@
 			<table id="table" class="thead main">
 				<thead>
 					<tr id="head">
-						<th>ŠÔ</th>
-						<th class="name">˜bÒ</th>
+						<th>æ™‚é–“</th>
+						<th class="name">è©±è€…</th>
 						<th></th>
 						<th></th>
 						<th></th>
-						<th>Œó•â</th>
+						<th>å€™è£œ</th>
 					</tr>
 				</thead>
 				<tbody id="tbody">

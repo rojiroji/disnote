@@ -908,22 +908,14 @@ ipcMain.handle('editProject', async (event, projectId) => {
 
   try {
     // 元になるファイルと認識結果を読み込む
-    const srcContent = fs.readFileSync(srchtmlfile, 'binary');
-    const decodedSrcContent = encoding.convert(srcContent, {
-      from: 'SJIS', to: 'UNICODE', type: 'string',
-    });
-    const jsContent = fs.readFileSync(project.result, 'binary');
-    const decodedJsContent = encoding.convert(jsContent, {
-      from: 'SJIS', to: 'UNICODE', type: 'string',
-    });
+    const decodedSrcContent = fs.readFileSync(srchtmlfile, 'utf8');
+    const decodedJsContent = fs.readFileSync(project.result, 'utf8');
 
     // "RESULTS" を認識結果で置換
     const dstContent = decodedSrcContent.replace('RESULTS', decodedJsContent);
 
     // 置換結果を書き込み
-    fs.writeFileSync(dsthtmlfile, encoding.convert(dstContent, {
-      from: 'UNICODE', to: 'SJIS', type: 'string',
-    }), 'binary');
+    fs.writeFileSync(dsthtmlfile, dstContent, 'utf8');
 
   } catch (error) {
     logger.error('An error occurred:', error);

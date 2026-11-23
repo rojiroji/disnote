@@ -9,6 +9,7 @@ import threading
 import argparse
 import copy
 import json
+import csv
 
 VERSION = "v4.0.0"
 
@@ -84,6 +85,39 @@ parser.add_argument(
 parser.add_argument("--files", nargs="*", required=True)  # ファイル
 parser.add_argument("--dictionaries", nargs="*")  # 単語辞書ファイル（未指定または空なら辞書なし）
 args = parser.parse_args()
+
+
+def getCsvEncoding(file_path):
+    """CSVの文字エンコーディングを判定する。BOM付きはUTF-8、BOMなしはUTF-8を優先し、失敗時はCP932。"""
+    with open(file_path, "rb") as file:
+        data = file.read()
+    if data.startswith(b"\xef\xbb\xbf"):
+        return "utf-8-sig"
+    try:
+        data.decode("utf-8")
+        return "utf-8"
+    except UnicodeDecodeError:
+        return "cp932"
+
+
+def openCsvForReading(file_path):
+    return open(
+        file_path,
+        "r",
+        encoding=getCsvEncoding(file_path),
+        newline="",
+    )
+
+
+def openCsvForWriting(file_path, mode="w"):
+    """CSVをUTF-8で開く。既存のCP932ファイルへ追記する場合はUTF-8へ移行する。"""
+    if mode == "a" and os.path.isfile(file_path):
+        with openCsvForReading(file_path) as source:
+            text = source.read()
+        with open(file_path, "w", encoding="utf-8", newline="") as target:
+            target.write(text)
+        mode = "a"
+    return open(file_path, mode, encoding="utf-8", newline="")
 
 # キャンセルファイルのパス
 if args.cancelfilepath is not None:

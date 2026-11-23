@@ -134,7 +134,7 @@ def main(input_files, arg_files):
     merged_csv_file = os.path.join(basedir, basefilename + ".csv")
     logger.info("最終結果ファイル(csv)出力開始")
 
-    with codecs.open(merged_csv_file, "w", "CP932", "ignore") as f:  # 変な改行が入るのを防ぐため newline=''
+    with common.openCsvForWriting(merged_csv_file) as f:
         writer = csv.writer(f, quoting=csv.QUOTE_ALL)
         writer.writerow(
             [
@@ -174,7 +174,7 @@ def main(input_files, arg_files):
         logger.info("　info.txtの読み込み失敗")
 
     # index.htmlのオリジナル読み込み
-    with codecs.open("src/index.html", "r", "CP932", "ignore") as f:
+    with open("src/index.html", "r", encoding="utf-8") as f:
         index_data = f.read()
 
     # JavaScriptの変数部分を作成
@@ -210,7 +210,7 @@ def main(input_files, arg_files):
 
     # index.html書き込み
     htmlfile = os.path.join(basedir, basefilename + ".html")
-    with codecs.open(htmlfile, "w", "CP932", "ignore") as f:  # 変な改行が入るのを防ぐため newline=''
+    with open(htmlfile, "w", encoding="utf-8", newline="") as f:
         f.write(index_data)
 
     # htmlファイルなどをコピー
@@ -221,7 +221,7 @@ def main(input_files, arg_files):
 
     # jsファイル書き込み(GUI版で使う)
     jsfile = os.path.join(basedir, basefilename + ".js")
-    with codecs.open(jsfile, "w", "CP932", "ignore") as f:  # 変な改行が入るのを防ぐため newline=''
+    with open(jsfile, "w", encoding="utf-8", newline="") as f:
         f.write(merged_js)
 
     # プレイリスト作成(ファイルパスだけ書く)
@@ -260,7 +260,7 @@ def mergeRecognizeResult(recognize_result_file, resultMap, engine, tokenizer, wo
     try:
         logger.debug("認識結果ファイル：{}".format(os.path.basename(recognize_result_file)))
         colcount = 0
-        with codecs.open(recognize_result_file, "r", "CP932", "ignore") as f:
+        with common.openCsvForReading(recognize_result_file) as f:
             rows = csv.reader(f)
             colcount += 1
 
@@ -373,11 +373,11 @@ def loadWordDictionaries(dictionary_files):
 
 
 def loadWordDictionary(dictionary_file):
-    # 単語辞書(Shift-JISのcsv)を読み込み、{読み(ひらがな): 単語} を返す
+    # 単語辞書(CP932またはUTF-8 BOM付きのcsv)を読み込み、{読み(ひらがな): 単語}を返す
     # 1列目が読み(ひらがな/カタカナ)、2列目が単語、1行目はヘッダ
     word_dict = {}
     try:
-        with codecs.open(dictionary_file, "r", "CP932", "ignore") as f:
+        with common.openCsvForReading(dictionary_file) as f:
             rows = csv.reader(f)
             next(rows, None)  # ヘッダ行を読み飛ばす
             for row in rows:

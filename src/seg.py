@@ -105,14 +105,14 @@ def main(input_file):
     # 途中再開の場合は、キャッシュファイルに残っている過去の区間を読み込んでおく(認識結果のID連番継続のため)
     all_segments = []
     if progress > 0:
-        with codecs.open(segment_cache_file, "r", "CP932", "ignore") as f:
+        with common.openCsvForReading(segment_cache_file) as f:
             for row in csv.reader(f):
                 if len(row) < 3:
                     continue
                 all_segments.append((int(row[0]), int(row[1]), row[2]))
 
-    with codecs.open(segment_cache_file, cache_mode, "CP932", "ignore") as cache_f, codecs.open(
-        recognize_result_file, cache_mode, "CP932", "ignore"
+    with common.openCsvForWriting(segment_cache_file, cache_mode) as cache_f, common.openCsvForWriting(
+        recognize_result_file, cache_mode
     ) as rec_f:
         cache_writer = csv.writer(cache_f)
 

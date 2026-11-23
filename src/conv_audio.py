@@ -27,7 +27,7 @@ def main(input_file):
     logger.info("認識結果ファイル：{}".format(os.path.basename(recognize_result_file)))
 
     recognize_result_list = list()
-    with codecs.open(recognize_result_file, "r", "CP932", "ignore") as f:
+    with common.openCsvForReading(recognize_result_file) as f:
         rows = csv.reader(f)
         recognize_result_list.extend(rows)
 
