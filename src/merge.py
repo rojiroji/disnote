@@ -30,63 +30,67 @@ DICTIONARY_ENGINE_IDS = {
     "m": "4",
     "l": "5",
 }
-def main(input_files, arg_files):
-    logger.info("5. 結果マージ開始")
 
-    personalData = {}  # 話者情報
-    basedir = os.path.dirname(arg_files[0])  # 出力先のディレクトリ（＝入力音声ファイルの置いてあるディレクトリ）
-
-    # 出力ファイル用のハッシュ値を、入力ファイルから決定する
-    input_files.sort()  # 入力ファイル名をソート（引数の順番だけ違う場合にファイル名を揃えるため）
+# 入力音声ごとの話者情報と、出力ファイルの識別に使うプロジェクトハッシュを作成する
+def createProjectData(input_files):
+    # 入力ファイル名をソート（引数の順番だけ違う場合にファイル名を揃えるため）
+    input_files.sort()
+    personal_data = {}
     join_hash = ""
     for input_file in input_files:
         config = common.readConfig(input_file)
-        hash = config["DEFAULT"].get("hash")
-        join_hash += hash + "_"
+        file_hash = config["DEFAULT"].get("hash")
+        join_hash += file_hash + "_"  # 出力ファイル用のハッシュ値を、入力ファイルから決定する
 
         key = common.getFileNameWithoutExtension(input_file)
-        personalData[key] = {
+        personal_data[key] = {
             "orgfile": os.path.basename(input_file),
-            "hash": hash,
+            "hash": file_hash,
             "name": key,
             "displayname": key,
             "show": "true",
         }
 
-    project_hash = hashlib.md5(join_hash.encode()).hexdigest()  # 出力ファイル用のハッシュ値
+    # 出力ファイル用のハッシュ値
+    project_hash = hashlib.md5(join_hash.encode()).hexdigest()
+    return personal_data, project_hash
 
+
+# 単一ファイルか複数ファイルかに応じて、出力ファイル名と元になるメディアファイルを決定する
+def getOutputNames(arg_files, basedir, project_hash):
     # 出力するファイル名の決定
-    basefilename = ""
-    if len(arg_files) == 1:  # 1つのファイルを元に解析されていた場合は、そのファイルを使う
+    if len(arg_files) == 1:
+        # 1つのファイルを元に解析されていた場合は、そのファイルを使う
         basefilename = common.getFileNameWithoutExtension(arg_files[0]) + "_disnote"
         mixed_mediafile = arg_files[0]
     else:
-        basefilename = (
-            project_hash[:8] + "_disnote"
-        )  # ファイル名はハッシュ値の先頭8文字だけ採用（まあ被らないでしょう…）
+        # ファイル名はハッシュ値の先頭8文字だけ採用（まあ被らないでしょう…）
+        basefilename = project_hash[:8] + "_disnote"
+        mixed_mediafile = os.path.join(basedir, basefilename + ".mp3")
+    return basefilename, mixed_mediafile
 
-    # MIXされたメディアファイルの作成
+
+# 単一メディアなら動画かどうかを判定し、複数メディアなら混合MP3を作成する
+def prepareMixedMedia(input_files, arg_files, basedir, basefilename, mixed_mediafile):
     mixed_media_ismovie = False
     created_mixed_media = False
-    if len(arg_files) == 1:  # 1つのファイルを元に解析されていた場合は、そのファイルをそのまま使う
-        mixed_mediafile = arg_files[0]
+    # MIXされたメディアファイルの作成
+    if len(arg_files) == 1:
+        # 1つのファイルを元に解析されていた場合は、そのファイルをそのまま使う
         try:
             ffprobe_result = common.getFileFormat(mixed_mediafile)
             streams = json.loads(ffprobe_result)
-            for stream_index, stream in enumerate(streams["streams"]):
+            for stream in streams["streams"]:
                 if stream["codec_type"] == "video":  # 動画ファイルかどうかをチェック
                     mixed_media_ismovie = True
                     break
         except Exception as e:
             logger.info(e)
-            logger.log("{}のフォーマット確認中にエラー。".format(mixed_mediafile))
-
-    else:  # 複数ファイルの場合はffmpegでmixする
+            logger.error("{}のフォーマット確認中にエラー。".format(mixed_mediafile))
+    else:
+        # 複数ファイルの場合はffmpegでmixする
         mixed_mediafile = os.path.join(basedir, basefilename + ".mp3")
-        option_input = ""
-        for input_file in input_files:
-            option_input += ' -i "{}" '.format(input_file)
-
+        option_input = "".join(' -i "{}" '.format(input_file) for input_file in input_files)
         if os.path.exists(mixed_mediafile):
             logger.info("最終結果ファイル(mp3)出力（既に存在するためスキップ）")
         else:
@@ -98,89 +102,77 @@ def main(input_files, arg_files):
                 )
             )
         created_mixed_media = True
+    return mixed_mediafile, mixed_media_ismovie, created_mixed_media
 
+
+# 各音声の認識結果CSVを読み込み、単語辞書を適用して時系列順にまとめる
+def mergeRecognitionResults(input_files, personal_data):
     # 認識結果ファイル(csv)を読み込んでマージする
     whispermodelname = common.getWhisperModel()
-    # 全候補で共有し、読み候補の形態素解析に使う
-    tokenizer = Tokenizer()
-    # 単語辞書（--dictionaries で指定。未指定なら辞書なし）
-    dictionary_files = common.getSysArgs().dictionaries or []
+    tokenizer = Tokenizer()  # 全候補で共有し、読み候補の形態素解析に使う
+    dictionary_files = common.getSysArgs().dictionaries or []  # 未指定なら辞書なし
     word_dict = loadWordDictionaries(dictionary_files)
 
-    resultMap = dict()
+    result_map = {}
     for input_file in input_files:
-        count = 0
-
         recognize_result_file = common.getRecognizeResultFileWhisper(input_file)
-        count += mergeRecognizeResult(
-            recognize_result_file, resultMap, whispermodelname[0], tokenizer, word_dict
+        count = mergeRecognizeResult(
+            recognize_result_file,
+            result_map,
+            whispermodelname[0],
+            tokenizer,
+            word_dict,
         )  # tiny,base,small,medium,largeのいずれかの先頭1文字（小文字）
-
-        # 発言がない人物は話者一覧から外す
         if count <= 0:
             key = common.getFileNameWithoutExtension(input_file)
-            personalData.pop(key)
-            continue
+            personal_data.pop(key, None)  # 発言がない人物は話者一覧から外す
 
-    l = list(resultMap.values())
-    l.sort(key=lambda x: int(x[2]))  # 3列目（発話タイミング）でソート
+    results = list(result_map.values())
+    results.sort(key=lambda row: int(row[2]))  # 3列目（発話タイミング）でソート
+    return results
 
-    # ファイルパスを相対パスにする
-    for line in l:
-        p = pathlib.Path(line[1])
-        line[1] = str(p.relative_to(basedir))
 
+# マージ済みの認識結果をUTF-8のCSVとして出力する
+def writeMergedCsv(basedir, basefilename, results):
     # csvファイル出力
     merged_csv_file = os.path.join(basedir, basefilename + ".csv")
     logger.info("最終結果ファイル(csv)出力開始")
+    with common.openCsvForWriting(merged_csv_file) as file:
+        writer = csv.writer(file, quoting=csv.QUOTE_ALL)
+        writer.writerow([
+            "話者", "ファイル", "時間（ミリ秒）", "長さ(ミリ秒)",
+            "音声認識エンジン", "候補1", "候補2", "候補3",
+            "候補4", "候補5", "候補6",
+        ])  # ヘッダ
+        writer.writerows(results)
 
-    with common.openCsvForWriting(merged_csv_file) as f:
-        writer = csv.writer(f, quoting=csv.QUOTE_ALL)
-        writer.writerow(
-            [
-                "話者",
-                "ファイル",
-                "時間（ミリ秒）",
-                "長さ(ミリ秒)",
-                "音声認識エンジン",
-                "候補1",
-                "候補2",
-                "候補3",
-                "候補4",
-                "候補5",
-                "候補6",
-            ]
-        )
-        # ヘッダ
-        writer.writerows(l)
 
-    logger.info("最終結果ファイル(html)出力開始")
-
+# Craig形式のinfo.txtから録音開始日時を読み取る。取得できなければNoneを返す
+def readBaseDate(basedir):
     # Craigのinfo.txtを探す
-    baseDate = None
     try:
-        infoFile = os.path.join(basedir, "info.txt")
-        with open(infoFile, "r", encoding="utf-8") as f:
-            for line in f:
+        info_file = os.path.join(basedir, "info.txt")
+        with open(info_file, "r", encoding="utf-8") as file:
+            for line in file:
                 segment = line.split("\t")
                 if len(segment) > 1 and segment[0] == "Start time:":  # 開始時刻があれば読む
-                    baseDate = parse(segment[1])
-                    break
+                    return parse(segment[1])
     except ParserError:
         logger.info("　info.txtのStart time: parse失敗")
     except FileNotFoundError:
         logger.info("　info.txtなし")
-    except:
+    except Exception:
         logger.info("　info.txtの読み込み失敗")
+    return None
 
-    # index.htmlのオリジナル読み込み
-    with open("src/index.html", "r", encoding="utf-8") as f:
-        index_data = f.read()
 
+# 出力HTML・ブラウザー表示で使用するJavaScript変数を文字列として組み立てる
+def buildMergedJavaScript(results, personal_data, project_hash, mixed_mediafile,
+                          basedir, mixed_media_ismovie, base_date):
     # JavaScriptの変数部分を作成
-    merged_js = "results = {};\n".format(json.dumps(l, indent=4, ensure_ascii=False))
+    merged_js = "results = {};\n".format(json.dumps(results, indent=4, ensure_ascii=False))
     merged_js += "personalData = {};\n".format(
-        json.dumps(personalData, indent=4, ensure_ascii=False)
+        json.dumps(personal_data, indent=4, ensure_ascii=False)
     )
     merged_js += 'projectHash = "{}";\n'.format(project_hash)
     merged_js += 'mixedMediafile = "{}";\n'.format(
@@ -191,27 +183,33 @@ def main(input_files, arg_files):
     )
     merged_js += 'version = "{}";\n'.format(common.getVersion())
 
-    if baseDate:
-        baseDate += relativedelta(hours=+9)
+    if base_date:
+        base_date += relativedelta(hours=+9)
         merged_js += "baseDate=new Date({},{},{},{},{},{});\n".format(
-            baseDate.year,
-            baseDate.month,
-            baseDate.day,
-            baseDate.hour,
-            baseDate.minute,
-            baseDate.second,
+            base_date.year,
+            base_date.month,
+            base_date.day,
+            base_date.hour,
+            base_date.minute,
+            base_date.second,
         )
+    return merged_js
+
+
+# 結果データを埋め込んだHTMLと、GUIが読み込むJavaScriptをUTF-8で出力する
+def writeHtmlAndJavaScript(basedir, basefilename, merged_js):
+    # index.htmlのオリジナル読み込み
+    with open("src/index.html", "r", encoding="utf-8") as file:
+        index_data = file.read()
 
     # index.html の値の部分を置換
     default_title = basefilename.replace("_disnote", "")
-    index_data = index_data.replace("TITLE", default_title).replace(
-        "RESULTS", merged_js
-    )
+    index_data = index_data.replace("TITLE", default_title).replace("RESULTS", merged_js)
 
     # index.html書き込み
     htmlfile = os.path.join(basedir, basefilename + ".html")
-    with open(htmlfile, "w", encoding="utf-8", newline="") as f:
-        f.write(index_data)
+    with open(htmlfile, "w", encoding="utf-8", newline="") as file:
+        file.write(index_data)
 
     # htmlファイルなどをコピー
     # shutil.copyfile("src/index.html", os.path.join(basedir, "index.html"))
@@ -221,21 +219,30 @@ def main(input_files, arg_files):
 
     # jsファイル書き込み(GUI版で使う)
     jsfile = os.path.join(basedir, basefilename + ".js")
-    with open(jsfile, "w", encoding="utf-8", newline="") as f:
-        f.write(merged_js)
+    with open(jsfile, "w", encoding="utf-8", newline="") as file:
+        file.write(merged_js)
+    return jsfile
 
+
+# 再生対象のメディアファイル一覧をM3U8プレイリストとして出力する
+def writePlaylist(basedir, basefilename, results):
     # プレイリスト作成(ファイルパスだけ書く)
     logger.info("最終結果ファイル(m3u8)出力開始")
-    with codecs.open(
-        os.path.join(basedir, basefilename + ".m3u8"), "w", "utf8", "ignore"
-    ) as f:
-        for line in l:
-            f.write(line[1])
-            f.write("\n")
+    with open(
+        os.path.join(basedir, basefilename + ".m3u8"),
+        "w",
+        encoding="utf-8",
+        newline="",
+    ) as file:
+        for line in results:
+            file.write(line[1])
+            file.write("\n")
 
+
+# マージ処理の完了をGUIへ通知し、生成したファイル一覧をログへ出力する
+def logMergeResult(jsfile, basefilename, created_mixed_media):
     # 終了ログ
     common.logForGui(logger, "merge_end", info={"result": os.path.abspath(jsfile)})
-
     logger.info("すべての処理が完了しました！")
     logger.info("【出力ファイル】")
     logger.info("　{}.html".format(basefilename))
@@ -244,6 +251,39 @@ def main(input_files, arg_files):
     logger.info("　{}.m3u8".format(basefilename))
     if created_mixed_media:
         logger.info("　{}.mp3".format(basefilename))
+
+
+# 結果マージの各処理を順番に呼び出し、すべての出力ファイルを生成する
+def main(input_files, arg_files):
+    logger.info("5. 結果マージ開始")
+    basedir = os.path.dirname(arg_files[0])
+
+    personal_data, project_hash = createProjectData(input_files)
+    basefilename, mixed_mediafile = getOutputNames(arg_files, basedir, project_hash)
+    mixed_mediafile, mixed_media_ismovie, created_mixed_media = prepareMixedMedia(
+        input_files, arg_files, basedir, basefilename, mixed_mediafile
+    )
+
+    results = mergeRecognitionResults(input_files, personal_data)
+    # ファイルパスを相対パスにする
+    for line in results:
+        line[1] = str(pathlib.Path(line[1]).relative_to(basedir))
+    writeMergedCsv(basedir, basefilename, results)
+
+    logger.info("最終結果ファイル(html)出力開始")
+    base_date = readBaseDate(basedir)
+    merged_js = buildMergedJavaScript(
+        results,
+        personal_data,
+        project_hash,
+        mixed_mediafile,
+        basedir,
+        mixed_media_ismovie,
+        base_date,
+    )
+    jsfile = writeHtmlAndJavaScript(basedir, basefilename, merged_js)
+    writePlaylist(basedir, basefilename, results)
+    logMergeResult(jsfile, basefilename, created_mixed_media)
 
 # 文字列が整数かどうかの判定
 def isInt(s):  # 整数値を表しているかどうかを判定
