@@ -222,9 +222,16 @@ app.on("window-all-closed", () => {
  * 音声ファイルのドロップ
  */
 ipcMain.handle('dropMediaFiles', (event, filePaths) => {
+  if (!Array.isArray(filePaths)) {
+    return null;
+  }
+
+  filePaths = filePaths.filter((filePath) => (
+    typeof filePath === 'string' && filePath.length > 0
+  ));
   filePaths.sort(); // 重複判断などをしやすくするためにソート
 
-  if (filePaths.length <= 0 || filePaths[0].length <= 0) {
+  if (filePaths.length <= 0) {
     return null; // 空のファイルだったら何もしない
   }
 

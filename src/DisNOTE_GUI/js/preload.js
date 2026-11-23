@@ -1,7 +1,13 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld(
   'api', {
+  getPathForFile: (file) => {
+    if (webUtils && typeof webUtils.getPathForFile === 'function') {
+      return webUtils.getPathForFile(file);
+    }
+    return file && file.path;
+  },
   editProject: (projectId) => ipcRenderer.invoke("editProject", projectId) // htmlファイルとjsonファイル読み込み
     .then(result => result)
     .catch(err => console.log(err)),

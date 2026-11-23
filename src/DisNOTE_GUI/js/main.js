@@ -173,8 +173,11 @@ document.addEventListener('drop', async (e) => {
   let filePaths = [];
 
   for (const f of e.dataTransfer.files) { // e.dataTransfer.files のまま渡すとエラーになるのでpathだけの配列を作る
-    console.log('File(s) you dragged here: ', f.path)
-    filePaths.push(f.path);
+    const filePath = window.api.getPathForFile(f);
+    console.log('File(s) you dragged here: ', filePath);
+    if (typeof filePath === 'string' && filePath.length > 0) {
+      filePaths.push(filePath);
+    }
   }
 
   const newProjectId = await window.api.dropMediaFiles(filePaths); // 音声ファイルドロップ処理 → プロジェクト一覧再生成
