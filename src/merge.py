@@ -30,9 +30,6 @@ DICTIONARY_ENGINE_IDS = {
     "m": "4",
     "l": "5",
 }
-DICTIONARY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trpg_dictionary.csv")
-
-
 def main(input_files, arg_files):
     logger.info("5. 結果マージ開始")
 
@@ -106,10 +103,8 @@ def main(input_files, arg_files):
     whispermodelname = common.getWhisperModel()
     # 全候補で共有し、読み候補の形態素解析に使う
     tokenizer = Tokenizer()
-    # 単語辞書（--dictionaries で指定。未指定ならソースと同じフォルダの既定ファイル）
-    dictionary_files = common.getSysArgs().dictionaries
-    if dictionary_files is None:
-        dictionary_files = [DICTIONARY_FILE]
+    # 単語辞書（--dictionaries で指定。未指定なら辞書なし）
+    dictionary_files = common.getSysArgs().dictionaries or []
     word_dict = loadWordDictionaries(dictionary_files)
 
     resultMap = dict()

@@ -49,9 +49,10 @@ def announceNewVersion():
 
 # ここからメイン処理
 try:
+    args = common.getSysArgs()  # 引数取得
+    logger.info("実行引数：{}".format(args))
     announceNewVersion()
     common.writeDefaultSysConfig()  # とりあえず設定ファイルを読んで未設定の値を書き込こむ
-    args = common.getSysArgs()  # 引数取得
 
     if len(args.files) < 1:
         logger.error("ファイルが指定されていません。")
