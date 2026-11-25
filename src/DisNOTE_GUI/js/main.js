@@ -1,5 +1,6 @@
 let rec_canceled = false; // キャンセルした
 let dictionarySaving = false;
+let ccfoliaSaving = false;
 
 $(function () {
   $("#recognize_tabs").tabs({ heightStyle: "auto" });
@@ -21,9 +22,16 @@ $(function () {
         text: "音声認識開始",
         click: async function () {
           const whispermodel = $("#whispermodel").val();
+          const ccfoliaSettings = getCcfoliaFormSettings();
+          if (ccfoliaSettings.enabled &&
+              (!ccfoliaSettings.recording_start || !ccfoliaSettings.ccfolia_log)) {
+            alert("ココフォリアログの開始時刻とログファイルを設定してください。");
+            return;
+          }
           $("#start_recognize").prop("disabled", true);//二度押し防止 
           $("#cancel_recognize").prop("disabled", true);//二度押し防止 
           $("#dictionary_list input").prop("disabled", true);
+          setCcfoliaControlsDisabled(true);
           $("#recognize_initialized").text("音声認識の準備中…（しばらくお待ちください）");
 
           rec_progress = {}; // 進捗リセット
@@ -31,12 +39,13 @@ $(function () {
           updateCuiProgress("音声認識準備中");
           $("body").css("cursor", "wait"); // カーソルを待ち状態に
           try {
-            await window.api.recognizeProject(projectid, whispermodel); // 認識開始
+            await window.api.recognizeProject(projectid, whispermodel, ccfoliaSettings); // 認識開始
           } catch (err) {
             console.error(err);
             alert("音声認識を開始できませんでした。辞書フォルダとログを確認してください。");
             rec_process_running = false;
             $("#start_recognize, #cancel_recognize, #dictionary_list input").prop("disabled", false);
+            setCcfoliaControlsDisabled(false);
             $("#recognize_initialized").text("");
             $("body").css("cursor", "auto");
           }
@@ -51,7 +60,7 @@ $(function () {
       },
     ],
     open: function () { dialogToCenter($(this)); },
-    beforeClose: function () { return !dictionarySaving; },
+    beforeClose: function () { return !dictionarySaving && !ccfoliaSaving; },
     close: function () { $("body").css("cursor", "auto"); }, // カーソルを元に戻す
     width: "500",
   });
@@ -81,7 +90,78 @@ $(function () {
     $("#recognize_tabs").tabs("refresh");
     dialogToCenter($("#recognize"));
   });
+
+  $("#ccfolia_enabled").change(async function () {
+    updateCcfoliaInputState();
+    await saveCcfoliaSettings();
+  });
+  $("#ccfolia_recording_start, #ccfolia_log_file").change(saveCcfoliaSettings);
+  $("#ccfolia_log_drop").on("dragover dragenter", function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  $("#ccfolia_log_drop").on("drop", async function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!$("#ccfolia_enabled").prop("checked")) {
+      return;
+    }
+    const files = event.originalEvent.dataTransfer.files;
+    if (files.length === 0) {
+      return;
+    }
+    const filePath = window.api.getPathForFile(files[0]);
+    if (typeof filePath === "string" && filePath.length > 0) {
+      $("#ccfolia_log_file").val(filePath);
+      await saveCcfoliaSettings();
+    }
+  });
 });
+
+function getCcfoliaFormSettings() {
+  return {
+    enabled: $("#ccfolia_enabled").prop("checked") === true,
+    recording_start: $("#ccfolia_recording_start").val() || "",
+    ccfolia_log: $("#ccfolia_log_file").val() || "",
+  };
+}
+
+function updateCcfoliaInputState(processing = false) {
+  const enabled = $("#ccfolia_enabled").prop("checked") === true;
+  $("#ccfolia_recording_start, #ccfolia_log_file").prop("disabled", processing || !enabled);
+  $("#ccfolia_enabled").prop("disabled", processing);
+}
+
+function setCcfoliaControlsDisabled(processing) {
+  updateCcfoliaInputState(processing);
+}
+
+async function saveCcfoliaSettings() {
+  if (!currentProject) {
+    return;
+  }
+  ccfoliaSaving = true;
+  setCcfoliaControlsDisabled(true);
+  try {
+    const saved = await window.api.setCcfoliaSettings(projectid, getCcfoliaFormSettings());
+    $("#ccfolia_recording_start").val(saved.recording_start
+      ? saved.recording_start.replace(/\+09:00$/, "")
+      : "");
+    $("#ccfolia_log_file").val(saved.ccfolia_log);
+    currentProject.recognize_options = {
+      ...currentProject.recognize_options,
+      ccfolia_enabled: saved.enabled,
+      recording_start: saved.recording_start,
+      ccfolia_log: saved.ccfolia_log,
+    };
+  } catch (err) {
+    console.error(err);
+    alert("ココフォリアログ設定を保存できませんでした。入力内容とログを確認してください。");
+  } finally {
+    ccfoliaSaving = false;
+    setCcfoliaControlsDisabled(false);
+  }
+}
 
 // ダイアログをウィンドウ中央に移動 （デフォルトだとスクロール込みのウィンドウサイズの中央に表示されてしまう）
 function dialogToCenter($t) {
@@ -196,15 +276,23 @@ let projectid;
 let currentProject = null; // 認識ダイアログを開いているプロジェクトの情報
 async function openRecognizeDialog(id) {
   let dictionaries;
+  let ccfoliaSettings;
   try {
     dictionaries = await window.api.getDictionaries(id);
+    ccfoliaSettings = await window.api.getCcfoliaSettings(id);
   } catch (err) {
     console.error(err);
-    alert("辞書フォルダを読み込めませんでした。ログを確認してください。");
+    alert("認識設定を読み込めませんでした。ログを確認してください。");
     return;
   }
   projectid = id;
   currentProject = await window.api.getProject(id);
+  $("#ccfolia_enabled").prop("checked", ccfoliaSettings.enabled);
+  $("#ccfolia_recording_start").val(ccfoliaSettings.recording_start
+    ? ccfoliaSettings.recording_start.replace(/\+09:00$/, "")
+    : "");
+  $("#ccfolia_log_file").val(ccfoliaSettings.ccfolia_log);
+  updateCcfoliaInputState();
   const list = document.querySelector("#dictionary_list");
   list.replaceChildren();
   if (dictionaries.length === 0) {
@@ -436,6 +524,7 @@ function engineClose(code) {
   console.log("engine exit code=" + code);
   $("#progress_button").text("閉じる").prop("disabled", false); // ただの閉じるボタンにする
   $("#start_recognize, #dictionary_list input").prop("disabled", false); // ボタンを復活させる
+  setCcfoliaControlsDisabled(false);
   $("#cancel_recognize").prop("disabled", false);// ボタンを復活させる 
   $("body").css("cursor", "auto"); // カーソルを戻す
 

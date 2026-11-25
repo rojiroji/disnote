@@ -140,7 +140,7 @@ def createAudioRowId(row):
 
 
 # ココフォリアのメッセージを、音声結果とは独立した話者と発話に変換する
-def mergeCocofoliaLog(results, personal_data, log_file, recording_start, audio_row_ids=None):
+def mergeCcfoliaLog(results, personal_data, log_file, recording_start, audio_row_ids=None):
     with open(log_file, "r", encoding="utf-8-sig") as file:
         log_data = json.load(file)
     if not isinstance(log_data, dict) or not isinstance(log_data.get("messages"), list):
@@ -154,7 +154,7 @@ def mergeCocofoliaLog(results, personal_data, log_file, recording_start, audio_r
     merged_rows = list(zip(results, audio_row_ids))
     merged_personal_data = dict(personal_data)
     speaker_keys = {}
-    cocofolia_counts = {}
+    ccfolia_counts = {}
     for index, message in enumerate(log_data["messages"], 1):
         if not isinstance(message, dict):
             raise ValueError("ココフォリアログのmessages[{}]はオブジェクトではありません".format(index - 1))
@@ -168,7 +168,7 @@ def mergeCocofoliaLog(results, personal_data, log_file, recording_start, audio_r
             text = "{}\n{}".format(text, roll_result) if text else roll_result
 
         if name not in speaker_keys:
-            speaker_hash = "cocofolia_" + hashlib.sha256(name.encode("utf-8")).hexdigest()
+            speaker_hash = "ccfolia_" + hashlib.sha256(name.encode("utf-8")).hexdigest()
             key = speaker_hash
             while key in merged_personal_data:
                 key += "_"
@@ -180,9 +180,9 @@ def mergeCocofoliaLog(results, personal_data, log_file, recording_start, audio_r
                 "displayname": name,
                 "show": "true",
             }
-        row_id_source = "{}|{}|{}".format(name, created_at, cocofolia_counts.get((name, created_at), 0))
-        cocofolia_counts[(name, created_at)] = cocofolia_counts.get((name, created_at), 0) + 1
-        row_id = "cocofolia_" + hashlib.sha256(row_id_source.encode("utf-8")).hexdigest()
+        row_id_source = "{}|{}|{}".format(name, created_at, ccfolia_counts.get((name, created_at), 0))
+        ccfolia_counts[(name, created_at)] = ccfolia_counts.get((name, created_at), 0) + 1
+        row_id = "ccfolia_" + hashlib.sha256(row_id_source.encode("utf-8")).hexdigest()
         merged_rows.append((
             [speaker_keys[name], "", str(created_at - start_ms), "0", "C", text],
             row_id,
@@ -352,14 +352,14 @@ def main(input_files, arg_files):
         line[1] = str(pathlib.Path(line[1]).relative_to(basedir))
 
     args = common.getSysArgs()
-    if (args.recording_start is None) != (args.cocofolia_log is None):
-        raise ValueError("--recording-start と --cocofolia-log は両方指定してください")
+    if (args.recording_start is None) != (args.ccfolia_log is None):
+        raise ValueError("--recording-start と --ccfolia-log は両方指定してください")
     audio_row_ids = [createAudioRowId(row) for row in results]
     legacy_audio_row_ids = list(audio_row_ids)
     html_results, html_personal_data, html_row_ids = results, personal_data, audio_row_ids
     if args.recording_start is not None:
-        html_results, html_personal_data, html_row_ids = mergeCocofoliaLog(
-            results, personal_data, args.cocofolia_log, args.recording_start, audio_row_ids
+        html_results, html_personal_data, html_row_ids = mergeCcfoliaLog(
+            results, personal_data, args.ccfolia_log, args.recording_start, audio_row_ids
         )
     writeMergedCsv(basedir, basefilename, html_results, html_personal_data)
 

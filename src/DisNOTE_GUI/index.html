@@ -34,6 +34,7 @@
             <ul>
                 <li><a href="#recognize_engine">認識エンジン</a></li>
                 <li><a href="#recognize_dictionaries">辞書</a></li>
+                <li><a href="#recognize_ccfolia">ココフォリアログ</a></li>
             </ul>
             <div id="recognize_engine">
                 <select id="whispermodel">
@@ -49,6 +50,20 @@
             <div id="recognize_dictionaries">
                 <div>使用する辞書を選択してください。</div>
                 <div id="dictionary_list" style="max-height: 240px; overflow-y: auto;"></div>
+            </div>
+            <div id="recognize_ccfolia">
+                <label><input type="checkbox" id="ccfolia_enabled">ココフォリアログを使用する</label>
+                <div style="margin-top: 12px;">
+                    <label for="ccfolia_recording_start">録音開始時刻（JST）</label><br>
+                    <input type="datetime-local" id="ccfolia_recording_start" step="0.001"
+                        style="box-sizing:border-box; width:100%;">
+                </div>
+                <div id="ccfolia_log_drop" style="margin-top: 12px;">
+                    <label for="ccfolia_log_file">ココフォリアログファイル(JSON出力)</label><br>
+                    <input type="text" id="ccfolia_log_file"
+                        placeholder="ここにココフォリアログファイル(JSON出力)をドラッグ＆ドロップ"
+                        style="box-sizing:border-box; width:100%;">
+                </div>
             </div>
         </div>
         <div id="recognize_initialized"></div>

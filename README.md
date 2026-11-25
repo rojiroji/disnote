@@ -20,12 +20,12 @@ PATHを通した先に[ffmpeg](https://ffmpeg.org/)を配置しておくこと�
 コマンドラインから起動する場合、`--dictionaries` でCSVファイルを指定しなければ辞書を使用しません。
 
 # ココフォリアログの読み込み
-`--recording-start` に録音開始日時、`--cocofolia-log` にココフォリアのJSONログを指定すると、
+`--recording-start` に録音開始日時、`--ccfolia-log` にココフォリアのJSONログを指定すると、
 HTML、JS、CSVの発話一覧にログを時系列で追加します。両方を指定してください。
 日時はISO 8601形式で、タイムゾーンを省略すると日本時間（UTC+09:00）として扱います。
 
 ```powershell
-python src/all.py --files "audio.wav" --recording-start "2026-11-23T21:00:00+09:00" --cocofolia-log "log.json"
+python src/all.py --files "audio.wav" --recording-start "2026-11-23T21:00:00+09:00" --ccfolia-log "log.json"
 ```
 
 ログのテキストには単語辞書を適用せず、個別の音声は付きません。録音開始前のメッセージも負の相対時間で表示します。

@@ -31,7 +31,10 @@ contextBridge.exposeInMainWorld(
     .catch(err => console.log(err)),
   getDictionaries: (projectId) => ipcRenderer.invoke("getDictionaries", projectId),
   setDictionaryEnabled: (projectId, name, enabled) => ipcRenderer.invoke("setDictionaryEnabled", projectId, name, enabled),
-  recognizeProject: (projectId, whispermodel) => ipcRenderer.invoke("recognizeProject", projectId, whispermodel), // 音声認識開始
+  getCcfoliaSettings: (projectId) => ipcRenderer.invoke("getCcfoliaSettings", projectId),
+  setCcfoliaSettings: (projectId, settings) => ipcRenderer.invoke("setCcfoliaSettings", projectId, settings),
+  recognizeProject: (projectId, whispermodel, ccfoliaSettings) =>
+    ipcRenderer.invoke("recognizeProject", projectId, whispermodel, ccfoliaSettings), // 音声認識開始
   openProjectFolder: (projectId) => ipcRenderer.invoke("openProjectFolder", projectId) // プロジェクトのファイルが置いてあるフォルダを開く
     .then(result => result)
     .catch(err => console.log(err)),

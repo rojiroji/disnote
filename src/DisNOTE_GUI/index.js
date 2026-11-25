@@ -452,6 +452,132 @@ function getDictionaryFiles() {
   }
 }
 
+function normalizeRecordingStart(value) {
+  if (typeof value !== "string") {
+    return "";
+  }
+  const match = value.match(
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:\d{2})?$/
+  );
+  if (!match) {
+    return "";
+  }
+
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, fraction, zoneText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const hour = Number(hourText);
+  const minute = Number(minuteText);
+  const second = Number(secondText || "0");
+  const milliseconds = Number((fraction || "").padEnd(3, "0"));
+  const check = new Date(Date.UTC(year, month - 1, day, hour, minute, second, milliseconds));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day ||
+    check.getUTCHours() !== hour ||
+    check.getUTCMinutes() !== minute ||
+    check.getUTCSeconds() !== second
+  ) {
+    return "";
+  }
+
+  const zone = zoneText || "+09:00";
+  const absoluteZone = zone === "Z" ? "+00:00" : zone;
+  const zoneMatch = absoluteZone.match(/^([+-])(\d{2}):(\d{2})$/);
+  if (!zoneMatch || Number(zoneMatch[2]) > 23 || Number(zoneMatch[3]) > 59) {
+    return "";
+  }
+  const isoValue = `${yearText}-${monthText}-${dayText}T${hourText}:${minuteText}:${String(second).padStart(2, "0")}.${String(milliseconds).padStart(3, "0")}${absoluteZone}`;
+  const date = new Date(isoValue);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  const jst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+  return `${jst.toISOString().slice(0, 23)}+09:00`;
+}
+
+function readRecordingStartFromInfo(project) {
+  if (!project || !Array.isArray(project.files) || project.files.length === 0) {
+    return "";
+  }
+  const infoFile = path.join(path.dirname(project.files[0].fullpath), "info.txt");
+  try {
+    const content = fs.readFileSync(infoFile, "utf8");
+    const match = content.match(/^Start time:\t(.+?)\r?$/m);
+    return match ? normalizeRecordingStart(match[1]) : "";
+  } catch (err) {
+    if (err.code !== "ENOENT") {
+      logger.error(err);
+    }
+    return "";
+  }
+}
+
+function getCcfoliaSettingsForProject(project) {
+  const recognizeOptions = project.recognize_options || {};
+  const hasSavedStart = Object.prototype.hasOwnProperty.call(recognizeOptions, "recording_start");
+  return {
+    enabled: recognizeOptions.ccfolia_enabled === true,
+    recording_start: hasSavedStart
+      ? normalizeRecordingStart(recognizeOptions.recording_start)
+      : readRecordingStartFromInfo(project),
+    ccfolia_log: typeof recognizeOptions.ccfolia_log === "string"
+      ? recognizeOptions.ccfolia_log
+      : "",
+  };
+}
+
+function saveCcfoliaSettingsForProject(project, settings) {
+  if (
+    !settings ||
+    typeof settings.enabled !== "boolean" ||
+    typeof settings.recording_start !== "string" ||
+    typeof settings.ccfolia_log !== "string"
+  ) {
+    throw new Error("ココフォリアログ設定が不正です");
+  }
+
+  const recordingStart = normalizeRecordingStart(settings.recording_start);
+  const ccfoliaLog = settings.ccfolia_log.trim();
+  const previous = project.recognize_options;
+  project.recognize_options = {
+    ...previous,
+    ccfolia_enabled: settings.enabled,
+    recording_start: recordingStart,
+    ccfolia_log: ccfoliaLog,
+  };
+  try {
+    fs.writeFileSync(projectsFilePath, JSON.stringify(projects, null, 4));
+  } catch (err) {
+    project.recognize_options = previous;
+    logger.error(err);
+    throw err;
+  }
+  return {
+    enabled: settings.enabled,
+    recording_start: recordingStart,
+    ccfolia_log: ccfoliaLog,
+  };
+}
+
+ipcMain.handle('getCcfoliaSettings', (event, projectId) => {
+  const project = projects.find(project => project.id == projectId);
+  if (!project) {
+    throw new Error("プロジェクトが見つかりません");
+  }
+  return getCcfoliaSettingsForProject(project);
+});
+
+ipcMain.handle('setCcfoliaSettings', (event, projectId, settings) => {
+  const project = projects.find(project => project.id == projectId);
+  if (!project) {
+    throw new Error("プロジェクトが見つかりません");
+  }
+  return saveCcfoliaSettingsForProject(project, settings);
+});
+
 ipcMain.handle('getDictionaries', (event, projectId) => {
   const project = projects.find(project => project.id == projectId);
   if (!project) {
@@ -491,7 +617,7 @@ ipcMain.handle('setDictionaryEnabled', (event, projectId, name, enabled) => {
  * @returns 
  */
 let childProcess = null;
-ipcMain.handle('recognizeProject', (event, projectId, whispermodel) => {
+ipcMain.handle('recognizeProject', (event, projectId, whispermodel, ccfoliaSettings) => {
   logger.debug("recognizeProject:" + projectId);
 
   // projectIdでproject取得
@@ -512,6 +638,19 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel) => {
   const dictionaryNames = getDictionaryFiles().filter(name => !disabled.includes(name));
   const dictFiles = dictionaryNames.map(name => path.join(dictDir, name));
   args.push("--dictionaries", ...dictFiles);
+
+  const ccfolia = ccfoliaSettings
+    ? saveCcfoliaSettingsForProject(project, ccfoliaSettings)
+    : getCcfoliaSettingsForProject(project);
+  if (ccfolia.enabled) {
+    if (!ccfolia.recording_start || !ccfolia.ccfolia_log) {
+      throw new Error("ココフォリアログの開始時刻とログファイルを設定してください");
+    }
+    args.push(
+      "--recording-start", ccfolia.recording_start,
+      "--ccfolia-log", ccfolia.ccfolia_log
+    );
+  }
 
   // キャンセルファイルのpath
   args.push("--cancelfilepath", cancelFilePath);

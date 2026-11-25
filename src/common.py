@@ -98,10 +98,10 @@ parser.add_argument(
 parser.add_argument("--files", nargs="*", required=True)  # ファイル
 parser.add_argument("--dictionaries", nargs="*")  # 単語辞書ファイル（未指定または空なら辞書なし）
 parser.add_argument("--recording-start", type=parseRecordingStart, help="録音開始日時（ISO 8601形式。タイムゾーン省略時は日本時間）")
-parser.add_argument("--cocofolia-log", help="ココフォリアログJSONファイルのパス")
+parser.add_argument("--ccfolia-log", help="ココフォリアログJSONファイルのパス")
 args = parser.parse_args()
-if (args.recording_start is None) != (args.cocofolia_log is None):
-    parser.error("--recording-start と --cocofolia-log は両方指定してください")
+if (args.recording_start is None) != (args.ccfolia_log is None):
+    parser.error("--recording-start と --ccfolia-log は両方指定してください")
 
 
 def getCsvEncoding(file_path):
