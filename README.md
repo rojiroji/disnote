@@ -23,6 +23,7 @@ PATHを通した先に[ffmpeg](https://ffmpeg.org/)を配置しておくこと�
 `--recording-start` に録音開始日時、`--ccfolia-log` にココフォリアのJSONログを指定すると、
 HTML、JS、CSVの発話一覧にログを時系列で追加します。両方を指定してください。
 日時はISO 8601形式で、タイムゾーンを省略すると日本時間（UTC+09:00）として扱います。
+GUIでは拡張子 `.json` のファイルを指定してください。JSONの構文やログ形式が不正な場合はエラーを表示します。
 
 ```powershell
 python src/all.py --files "audio.wav" --recording-start "2026-11-23T21:00:00+09:00" --ccfolia-log "log.json"

@@ -646,6 +646,9 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel, ccfoliaSetti
     if (!ccfolia.recording_start || !ccfolia.ccfolia_log) {
       throw new Error("ココフォリアログの開始時刻とログファイルを設定してください");
     }
+    if (path.extname(ccfolia.ccfolia_log).toLowerCase() !== ".json") {
+      throw new Error("ココフォリアログにはJSONファイルを指定してください");
+    }
     args.push(
       "--recording-start", ccfolia.recording_start,
       "--ccfolia-log", ccfolia.ccfolia_log
@@ -675,8 +678,8 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel, ccfoliaSetti
   let stdoutBuffer = '';
   childProcess.stdout.on('data', function (data) {
     var lines;
-    ({ lines, stdoutBuffer } = convertOutToLines(data, stdoutBuffer));
-    for (var i = 0; i < lines.length - 1; i++) {
+    ({ lines, buffer: stdoutBuffer } = convertOutToLines(data, stdoutBuffer));
+    for (var i = 0; i < lines.length; i++) {
       var line = lines[i];
       const outputLine = line.trim();
       logger.debug(outputLine);
@@ -695,8 +698,8 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel, ccfoliaSetti
   let stderrBuffer = '';
   childProcess.stderr.on('data', function (data) {
     var lines;
-    ({ lines, stdErrBuffer: stderrBuffer } = convertOutToLines(data, stderrBuffer));
-    for (var i = 0; i < lines.length - 1; i++) {
+    ({ lines, buffer: stderrBuffer } = convertOutToLines(data, stderrBuffer));
+    for (var i = 0; i < lines.length; i++) {
       var line = lines[i];
       const outputLine = line.trim();
       logger.debug(outputLine);
@@ -723,11 +726,7 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel, ccfoliaSetti
       type: 'string',
     });
     var lines = (buffer + data).replaceAll("\r\n", "\n").split("\n");
-    if (data[data.length - 1] != '\n') {
-      buffer = lines.pop();
-    } else {
-      buffer = '';
-    }
+    buffer = lines.pop();
     return { lines, buffer };
   }
 
@@ -741,6 +740,9 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel, ccfoliaSetti
     logger.debug("updateProgress:" + logbody);
     const info = JSON.parse(logbody); // TODO parseできなかった場合
     switch (info.stage) {
+      case "error":
+        mainWindow.webContents.send('engineError', info.message);
+        break;
       case "setAudioFileInfo": // 音声ファイル登録
         recfiles.push(info);
         if (info.trackindex > 0) {

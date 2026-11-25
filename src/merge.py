@@ -32,6 +32,10 @@ DICTIONARY_ENGINE_IDS = {
     "l": "5",
 }
 
+class CcfoliaLogFormatError(ValueError):
+    pass
+
+
 # 入力音声ごとの話者情報と、出力ファイルの識別に使うプロジェクトハッシュを作成する
 def createProjectData(input_files):
     # 入力ファイル名をソート（引数の順番だけ違う場合にファイル名を揃えるため）
@@ -144,7 +148,7 @@ def mergeCcfoliaLog(results, personal_data, log_file, recording_start, audio_row
     with open(log_file, "r", encoding="utf-8-sig") as file:
         log_data = json.load(file)
     if not isinstance(log_data, dict) or not isinstance(log_data.get("messages"), list):
-        raise ValueError("ココフォリアログのmessagesは配列で指定してください")
+        raise CcfoliaLogFormatError("ココフォリアログのmessagesは配列で指定してください")
 
     start = recording_start.astimezone(timezone.utc)
     epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -157,10 +161,10 @@ def mergeCcfoliaLog(results, personal_data, log_file, recording_start, audio_row
     ccfolia_counts = {}
     for index, message in enumerate(log_data["messages"], 1):
         if not isinstance(message, dict):
-            raise ValueError("ココフォリアログのmessages[{}]はオブジェクトではありません".format(index - 1))
+            raise CcfoliaLogFormatError("ココフォリアログのmessages[{}]はオブジェクトではありません".format(index - 1))
         name, text, created_at = message.get("name"), message.get("text"), message.get("createdAt")
         if not isinstance(name, str) or not name or not isinstance(text, str) or type(created_at) is not int:
-            raise ValueError("ココフォリアログのmessages[{}]のname、text、createdAtが不正です".format(index - 1))
+            raise CcfoliaLogFormatError("ココフォリアログのmessages[{}]のname、text、createdAtが不正です".format(index - 1))
         extend = message.get("extend")
         roll = extend.get("roll") if isinstance(extend, dict) else None
         roll_result = roll.get("result") if isinstance(roll, dict) else None
@@ -358,9 +362,23 @@ def main(input_files, arg_files):
     legacy_audio_row_ids = list(audio_row_ids)
     html_results, html_personal_data, html_row_ids = results, personal_data, audio_row_ids
     if args.recording_start is not None:
-        html_results, html_personal_data, html_row_ids = mergeCcfoliaLog(
-            results, personal_data, args.ccfolia_log, args.recording_start, audio_row_ids
-        )
+        try:
+            html_results, html_personal_data, html_row_ids = mergeCcfoliaLog(
+                results, personal_data, args.ccfolia_log, args.recording_start, audio_row_ids
+            )
+        except json.JSONDecodeError as exc:
+            common.logForGui(logger, "error", info={
+                "message": "ココフォリアログのJSON形式が不正です（{}行{}列）。ココフォリアログファイルを確認してください。".format(
+                    exc.lineno, exc.colno
+                )
+            })
+            raise
+        except (CcfoliaLogFormatError, UnicodeDecodeError) as exc:
+            message = str(exc) if isinstance(exc, CcfoliaLogFormatError) else (
+                "ココフォリアログをUTF-8として読み込めません。ココフォリアログファイルを確認してください。"
+            )
+            common.logForGui(logger, "error", info={"message": message})
+            raise
     writeMergedCsv(basedir, basefilename, html_results, html_personal_data)
 
     logger.info("最終結果ファイル(html)出力開始")

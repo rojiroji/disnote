@@ -1,6 +1,7 @@
 let rec_canceled = false; // キャンセルした
 let dictionarySaving = false;
 let ccfoliaSaving = false;
+let engineErrorMessage = "";
 
 $(function () {
   $("#recognize_tabs").tabs({ heightStyle: "auto" });
@@ -24,10 +25,16 @@ $(function () {
           const whispermodel = $("#whispermodel").val();
           const ccfoliaSettings = getCcfoliaFormSettings();
           if (ccfoliaSettings.enabled &&
-              (!ccfoliaSettings.recording_start || !ccfoliaSettings.ccfolia_log)) {
+              (!ccfoliaSettings.recording_start || !ccfoliaSettings.ccfolia_log.trim())) {
             alert("ココフォリアログの開始時刻とログファイルを設定してください。");
             return;
           }
+          if (ccfoliaSettings.enabled && !isCcfoliaJsonFile(ccfoliaSettings.ccfolia_log)) {
+            alert("ココフォリアログにはJSONファイルを指定してください。");
+            return;
+          }
+          engineErrorMessage = "";
+          rec_canceled = false;
           $("#start_recognize").prop("disabled", true);//二度押し防止 
           $("#cancel_recognize").prop("disabled", true);//二度押し防止 
           $("#dictionary_list input").prop("disabled", true);
@@ -112,11 +119,19 @@ $(function () {
     }
     const filePath = window.api.getPathForFile(files[0]);
     if (typeof filePath === "string" && filePath.length > 0) {
+      if (!isCcfoliaJsonFile(filePath)) {
+        alert("ココフォリアログにはJSONファイルを指定してください。");
+        return;
+      }
       $("#ccfolia_log_file").val(filePath);
       await saveCcfoliaSettings();
     }
   });
 });
+
+function isCcfoliaJsonFile(filePath) {
+  return /(?:^|[\\/])[^\\/]+\.json$/i.test(filePath.trim());
+}
 
 function getCcfoliaFormSettings() {
   return {
@@ -224,6 +239,7 @@ window.addEventListener('load', async (event) => {
   /* callback登録 */
   window.api.on("engineStdout", engineStdout); // DisNOTEエンジンの標準出力を受け取る
   window.api.on("engineStderr", engineStderr); // DisNOTEエンジンのエラー出力を受け取る
+  window.api.on("engineError", message => { engineErrorMessage = message; });
   window.api.on("engineClose", engineClose); // DisNOTEエンジンの終了コードを受け取る
 
   window.api.on("updateCuiProgress", updateCuiProgress); // CUIの進捗文字列表示
@@ -528,7 +544,9 @@ function engineClose(code) {
   $("#cancel_recognize").prop("disabled", false);// ボタンを復活させる 
   $("body").css("cursor", "auto"); // カーソルを戻す
 
-  if (code == 0) {
+  if (engineErrorMessage && !rec_canceled) {
+    alert(engineErrorMessage);
+  } else if (code == 0) {
     if(rec_canceled){
       alert("音声認識を中断しました");
     }else{
