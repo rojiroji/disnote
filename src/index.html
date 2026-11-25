@@ -200,6 +200,7 @@
 				$("#" + textId + "_r").attr({ "title": title });
 
 				var number = $td.data('number');
+				var rowId = rowIds[number];
 				current = Number.isInteger(current) ? current : 0
 				selection[number] = String(current);
 
@@ -219,6 +220,11 @@
 					}
 				}
 				selection_engine_num[number] = String(num);
+				rowSelection[rowId] = {
+					selection: String(current),
+					selection_engine: engine,
+					selection_engine_num: String(num)
+				};
 
 				//console.log("current=" + current + ", engine=" + engine + " engine_num=" + num)
 				//console.log("current=" + selection[number] + ", engine=" + selection_engine[number]  + " engine_num=" + selection_engine_num[number])
@@ -283,10 +289,15 @@
 					//console.log(0 + $currentTd.parent().data('time'));
 
 					if (seekOrgMedia) {
-						$("#orgmedia")[0].currentTime = $currentTd.parent().data('time');
-						$("#movie")[0].currentTime = $currentTd.parent().data('time');
+						$("#orgmedia")[0].currentTime = Math.max(0, $currentTd.parent().data('time'));
+						$("#movie")[0].currentTime = Math.max(0, $currentTd.parent().data('time'));
 					}
-					$("#sound").attr({ "src": $currentTd.data('filename') });
+					if ($currentTd.data('filename')) {
+						$("#sound").attr({ "src": $currentTd.data('filename') });
+					} else {
+						$("#sound")[0].pause();
+						$("#sound").removeAttr("src");
+					}
 				}
 			}
 
@@ -311,6 +322,7 @@
 			// 音声再生
 			function play($td) {
 				changeCurrentTd($td);
+				if (!$td.data('filename')) { return; }
 
 				// ファイル名設定
 				$("#sound").attr({ "src": $td.data('filename') });
@@ -322,6 +334,9 @@
 			$("#sound").on("ended", function () {
 				if ($('#autoplay').prop('checked')) { // 連続再生
 					$currentTd = nextTd($currentTd, +1); // 次の行へ
+					while ($currentTd && !$currentTd.data('filename')) {
+						$currentTd = nextTd($currentTd, +1);
+					}
 
 					// 次の行を再生
 					if ($currentTd) {
@@ -573,6 +588,7 @@
 					projectName: $("#projectname").val(),
 					projectHash: projectHash,
 					personalData: personalData,
+					editDataVersion: 2,
 					editText: editText
 				}, null, 4);
 				var filename = decodeURI($("#projectname").val());
@@ -886,6 +902,7 @@
 				if (e.key == " ") { // スペース（再生/停止）
 
 					if ($currentTd) {
+						if (!$currentTd.data('filename')) { return false; }
 						if ($("#sound").attr("src") != $currentTd.data('filename')) { // 行が変わっていたら再生し直し
 							play($currentTd);
 						} else {
@@ -1104,7 +1121,7 @@
 				$timeTd = $("<td>").addClass("time");
 
 
-				d = getTimeStr(new Date(2000, 1, 1), t)
+				d = (t < 0 ? "-" : "") + getTimeStr(new Date(2000, 1, 1), Math.abs(t))
 				$reltime = $("<span>").addClass("reltime").text(d);
 				$timeTd.append($reltime);
 
@@ -1131,14 +1148,17 @@
 				$play = $("<td>").addClass("play").attr({ "title": "" }).data('filename', filename).attr({ "id": playTdId }).data('number', i).on("click", function () {
 					play($(this));
 				});
+				if (!filename) { $play.attr("title", "音声なし"); }
 
 				// 候補
-				var textTdId = "text_" + i;
+				var rowId = rowIds[i];
+				var textTdId = "text_" + rowId;
 				$textTd = $("<td>").attr({ "id": textTdId }).addClass("text")
 					.on("click", function () { changeCurrentTd($(this)); })	// クリックで選択	//	copyTdText($(this));
 					.on("dblclick", function () { editTdTextStart($(this)); })	// ダブルクリックで編集
 					.append($("<div>").addClass("text")) // テキスト本体
 					.append($("<span>").addClass("engine")) // エンジン名
+					.data("rowId", rowId)
 					;
 
 
@@ -1274,6 +1294,7 @@
 					case "4": return "Whisper(medium\uff1a\u8f9e\u66f8)";
 					case "5": return "Whisper(large\uff1a\u8f9e\u66f8)";
 					case "E": return "[Edit]";
+					case "C": return "ココフォリア";
 				}
 				return "";
 			}
@@ -1396,7 +1417,7 @@
 				}
 				selectionTimeoutId = setTimeout(saveToLocalStorages, 10 * 1000,
 					[PROJECT_SELECTION_ENGINE_KEY, PROJECT_SELECTION_ENGINE_NUM_KEY],
-					[{ "selection_engine": selection_engine.join("") }, { "selection_engine_num": selection_engine_num.join("") }]
+					[{ "selection_engine_by_row": rowSelection }, { "selection_engine_num_by_row": rowSelection }]
 				);
 			}
 			// 行ごとの候補選択設定読み込み
@@ -1417,8 +1438,18 @@
 			function loadProjectSelectionEngine() { // どのエンジンの結果を表示しているか
 				var s = loadFromLocalStorage(PROJECT_SELECTION_ENGINE_KEY);
 				var s2;
-				if (s && s["selection_engine"]) {
-					s2 = s["selection_engine"].split(""); // 文字列で入っているので、1文字ずつの配列にする
+				if (s && s["selection_engine_by_row"]) {
+					rowSelection = Object.assign({}, s["selection_engine_by_row"]);
+					s2 = rowIds.map(function (rowId) {
+						return rowSelection[rowId] ? rowSelection[rowId].selection_engine : " ";
+					});
+				} else if (s && s["selection_engine"]) {
+					// 旧形式はココフォリア追加前の音声行番号なので、legacyAudioRowIdsで現在行へ対応付ける
+					var legacy = s["selection_engine"].split("");
+					s2 = rowIds.map(function (rowId) {
+						var legacyIndex = legacyAudioRowIds.indexOf(rowId);
+						return legacyIndex >= 0 && legacy[legacyIndex] ? legacy[legacyIndex] : " ";
+					});
 				} else {
 					s2 = new Array();
 				}
@@ -1431,8 +1462,18 @@
 			function loadProjectSelectionEngineNum() { // エンジンの中の、何番目の候補を表示しているか
 				var s = loadFromLocalStorage(PROJECT_SELECTION_ENGINE_NUM_KEY);
 				var s2;
-				if (s && s["selection_engine_num"]) {
-					s2 = s["selection_engine_num"].split(""); // 文字列で入っているので、1文字ずつの配列にする
+				if (s && s["selection_engine_num_by_row"]) {
+					var saved = s["selection_engine_num_by_row"];
+					rowSelection = Object.assign(rowSelection || {}, saved);
+					s2 = rowIds.map(function (rowId) {
+						return saved[rowId] ? saved[rowId].selection_engine_num : "0";
+					});
+				} else if (s && s["selection_engine_num"]) {
+					var legacy = s["selection_engine_num"].split("");
+					s2 = rowIds.map(function (rowId) {
+						var legacyIndex = legacyAudioRowIds.indexOf(rowId);
+						return legacyIndex >= 0 && legacy[legacyIndex] ? legacy[legacyIndex] : "0";
+					});
 				} else {
 					s2 = new Array();
 				}
@@ -1472,13 +1513,27 @@
 				keys.sort();
 
 				for (key of keys) {
-					$target = $("#" + key);
+					var targetKey = key;
+					var legacyMatch = key.match(/^text_(\d+)$/);
+					if (legacyMatch) {
+						var legacyRowId = legacyAudioRowIds[parseInt(legacyMatch[1])];
+						if (!legacyRowId) {
+							delete editText[key]; // 対応する音声行がない旧データは破棄
+							continue;
+						}
+						targetKey = "text_" + legacyRowId;
+					}
+
+					$target = $("#" + targetKey);
 					if ($target[0]) { // 既にテキスト行が存在する場合
 						submitTdText($target, editText[key]); // 設定
 						delete editText[key]; // 読み込むデータから除外
-						console.log(key);
+						console.log(targetKey);
 					} else {
-						break;
+						var targetRowId = targetKey.startsWith("text_") ? targetKey.substring(5) : "";
+						if (rowIds.indexOf(targetRowId) < 0) {
+							delete editText[key]; // 現在の結果に存在しない行の旧編集データは破棄
+						}
 					}
 				}
 
@@ -1537,6 +1592,7 @@
 
 			// --- ここからページ読み込み終了時の処理 ---
 			var data = results;
+			var rowSelection = {};
 			$tableObj = $("#tbody");
 			var selection = loadProjectSelection();
 			var selection_engine = loadProjectSelectionEngine();

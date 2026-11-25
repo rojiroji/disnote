@@ -10,6 +10,7 @@ from dateutil.parser import ParserError
 from dateutil.relativedelta import relativedelta
 import codecs
 import hashlib
+from datetime import datetime, timezone
 from janome.tokenizer import Tokenizer
 
 logger = common.getLogger(__file__)
@@ -132,8 +133,71 @@ def mergeRecognitionResults(input_files, personal_data):
     return results
 
 
+# 結果の表示順に依存しない行IDを作成する
+def createAudioRowId(row):
+    source = "|".join(str(row[index]) for index in range(0, min(4, len(row))))
+    return "audio_" + hashlib.sha256(source.encode("utf-8")).hexdigest()
+
+
+# ココフォリアのメッセージを、音声結果とは独立した話者と発話に変換する
+def mergeCocofoliaLog(results, personal_data, log_file, recording_start, audio_row_ids=None):
+    with open(log_file, "r", encoding="utf-8-sig") as file:
+        log_data = json.load(file)
+    if not isinstance(log_data, dict) or not isinstance(log_data.get("messages"), list):
+        raise ValueError("ココフォリアログのmessagesは配列で指定してください")
+
+    start = recording_start.astimezone(timezone.utc)
+    epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    delta = start - epoch
+    start_ms = (delta.days * 86400 + delta.seconds) * 1000 + delta.microseconds // 1000
+    audio_row_ids = list(audio_row_ids or [createAudioRowId(row) for row in results])
+    merged_rows = list(zip(results, audio_row_ids))
+    merged_personal_data = dict(personal_data)
+    speaker_keys = {}
+    cocofolia_counts = {}
+    for index, message in enumerate(log_data["messages"], 1):
+        if not isinstance(message, dict):
+            raise ValueError("ココフォリアログのmessages[{}]はオブジェクトではありません".format(index - 1))
+        name, text, created_at = message.get("name"), message.get("text"), message.get("createdAt")
+        if not isinstance(name, str) or not name or not isinstance(text, str) or type(created_at) is not int:
+            raise ValueError("ココフォリアログのmessages[{}]のname、text、createdAtが不正です".format(index - 1))
+        extend = message.get("extend")
+        roll = extend.get("roll") if isinstance(extend, dict) else None
+        roll_result = roll.get("result") if isinstance(roll, dict) else None
+        if isinstance(roll_result, str) and roll_result:
+            text = "{}\n{}".format(text, roll_result) if text else roll_result
+
+        if name not in speaker_keys:
+            speaker_hash = "cocofolia_" + hashlib.sha256(name.encode("utf-8")).hexdigest()
+            key = speaker_hash
+            while key in merged_personal_data:
+                key += "_"
+            speaker_keys[name] = key
+            merged_personal_data[key] = {
+                "orgfile": os.path.basename(log_file),
+                "hash": speaker_hash,
+                "name": name,
+                "displayname": name,
+                "show": "true",
+            }
+        row_id_source = "{}|{}|{}".format(name, created_at, cocofolia_counts.get((name, created_at), 0))
+        cocofolia_counts[(name, created_at)] = cocofolia_counts.get((name, created_at), 0) + 1
+        row_id = "cocofolia_" + hashlib.sha256(row_id_source.encode("utf-8")).hexdigest()
+        merged_rows.append((
+            [speaker_keys[name], "", str(created_at - start_ms), "0", "C", text],
+            row_id,
+        ))
+
+    merged_rows.sort(key=lambda item: int(item[0][2]))
+    return (
+        [row for row, _ in merged_rows],
+        merged_personal_data,
+        [row_id for _, row_id in merged_rows],
+    )
+
+
 # マージ済みの認識結果をUTF-8のCSVとして出力する
-def writeMergedCsv(basedir, basefilename, results):
+def writeMergedCsv(basedir, basefilename, results, personal_data=None):
     # csvファイル出力
     merged_csv_file = os.path.join(basedir, basefilename + ".csv")
     logger.info("最終結果ファイル(csv)出力開始")
@@ -144,7 +208,15 @@ def writeMergedCsv(basedir, basefilename, results):
             "音声認識エンジン", "候補1", "候補2", "候補3",
             "候補4", "候補5", "候補6",
         ])  # ヘッダ
-        writer.writerows(results)
+        if personal_data is None:
+            writer.writerows(results)
+        else:
+            for result in results:
+                csv_result = list(result)
+                person = personal_data.get(csv_result[0])
+                if person is not None:
+                    csv_result[0] = person["name"]
+                writer.writerow(csv_result)
 
 
 # Craig形式のinfo.txtから録音開始日時を読み取る。取得できなければNoneを返す
@@ -168,11 +240,21 @@ def readBaseDate(basedir):
 
 # 出力HTML・ブラウザー表示で使用するJavaScript変数を文字列として組み立てる
 def buildMergedJavaScript(results, personal_data, project_hash, mixed_mediafile,
-                          basedir, mixed_media_ismovie, base_date):
+                          basedir, mixed_media_ismovie, base_date, row_ids=None,
+                          legacy_audio_row_ids=None):
     # JavaScriptの変数部分を作成
-    merged_js = "results = {};\n".format(json.dumps(results, indent=4, ensure_ascii=False))
+    # HTMLのscript要素内でも文字列がタグとして解釈されないようにする
+    results_json = json.dumps(results, indent=4, ensure_ascii=False).replace("<", "\\u003c")
+    personal_json = json.dumps(personal_data, indent=4, ensure_ascii=False).replace("<", "\\u003c")
+    merged_js = "results = {};\n".format(results_json)
+    merged_js += "rowIds = {};\n".format(
+        json.dumps(row_ids or [createAudioRowId(row) for row in results], ensure_ascii=False)
+    )
+    merged_js += "legacyAudioRowIds = {};\n".format(
+        json.dumps(legacy_audio_row_ids or [], ensure_ascii=False)
+    )
     merged_js += "personalData = {};\n".format(
-        json.dumps(personal_data, indent=4, ensure_ascii=False)
+        personal_json
     )
     merged_js += 'projectHash = "{}";\n'.format(project_hash)
     merged_js += 'mixedMediafile = "{}";\n'.format(
@@ -268,18 +350,31 @@ def main(input_files, arg_files):
     # ファイルパスを相対パスにする
     for line in results:
         line[1] = str(pathlib.Path(line[1]).relative_to(basedir))
-    writeMergedCsv(basedir, basefilename, results)
+
+    args = common.getSysArgs()
+    if (args.recording_start is None) != (args.cocofolia_log is None):
+        raise ValueError("--recording-start と --cocofolia-log は両方指定してください")
+    audio_row_ids = [createAudioRowId(row) for row in results]
+    legacy_audio_row_ids = list(audio_row_ids)
+    html_results, html_personal_data, html_row_ids = results, personal_data, audio_row_ids
+    if args.recording_start is not None:
+        html_results, html_personal_data, html_row_ids = mergeCocofoliaLog(
+            results, personal_data, args.cocofolia_log, args.recording_start, audio_row_ids
+        )
+    writeMergedCsv(basedir, basefilename, html_results, html_personal_data)
 
     logger.info("最終結果ファイル(html)出力開始")
     base_date = readBaseDate(basedir)
     merged_js = buildMergedJavaScript(
-        results,
-        personal_data,
+        html_results,
+        html_personal_data,
         project_hash,
         mixed_mediafile,
         basedir,
         mixed_media_ismovie,
         base_date,
+        html_row_ids,
+        legacy_audio_row_ids,
     )
     jsfile = writeHtmlAndJavaScript(basedir, basefilename, merged_js)
     writePlaylist(basedir, basefilename, results)

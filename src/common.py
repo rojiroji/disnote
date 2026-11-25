@@ -10,6 +10,7 @@ import argparse
 import copy
 import json
 import csv
+from datetime import datetime, timedelta, timezone
 
 VERSION = "v4.0.0"
 
@@ -75,6 +76,18 @@ def getAudioFileInfo(input_file):
 
 
 # 引数設定
+def parseRecordingStart(value):
+    try:
+        result = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            "録音開始日時はISO 8601形式で指定してください"
+        ) from exc
+    if result.tzinfo is None:
+        result = result.replace(tzinfo=timezone(timedelta(hours=9)))
+    return result
+
+
 parser = argparse.ArgumentParser()
 parser.add_argument(
     "--whispermodel"
@@ -84,7 +97,11 @@ parser.add_argument(
 ) # キャンセルファイルのパス
 parser.add_argument("--files", nargs="*", required=True)  # ファイル
 parser.add_argument("--dictionaries", nargs="*")  # 単語辞書ファイル（未指定または空なら辞書なし）
+parser.add_argument("--recording-start", type=parseRecordingStart, help="録音開始日時（ISO 8601形式。タイムゾーン省略時は日本時間）")
+parser.add_argument("--cocofolia-log", help="ココフォリアログJSONファイルのパス")
 args = parser.parse_args()
+if (args.recording_start is None) != (args.cocofolia_log is None):
+    parser.error("--recording-start と --cocofolia-log は両方指定してください")
 
 
 def getCsvEncoding(file_path):
