@@ -5,6 +5,7 @@ import codecs
 import common
 import time
 import math
+import unicodedata
 import torch
 from faster_whisper import WhisperModel
 
@@ -17,8 +18,34 @@ CONFIG_WORK_REC_KEY = "speech_rec_whisper_" + common.getWhisperModel()  # モデ
 CONFIG_WORK_CONV_READY = "speech_rec_conv_ready_whisper"
 
 OVERLAP_MS = 30 * 1000  # チャンク前後に付けるオーバーラップ(ミリ秒)。境界をまたぐ発話を完全に拾うため
+MERGE_GAP_MS = 2 * 1000  # 発話を連結する間隔の上限(ミリ秒)
+MERGE_MAX_DURATION_MS = 30 * 1000  # 連結後の発話の長さの上限(ミリ秒)
 
 model = None
+
+
+# 隣接する発話を、間隔と連結後の長さが上限以内なら繰り返し連結する
+def merge_segments(segments):
+    merged = []
+    for start, end, text in segments:
+        if merged:
+            prev_start, prev_end, prev_text = merged[-1]
+            # 区間が重なっていても、両方の発話全体を含む範囲にする
+            merged_start = min(prev_start, start)
+            merged_end = max(prev_end, end)
+            if start - prev_end <= MERGE_GAP_MS and merged_end - merged_start <= MERGE_MAX_DURATION_MS:
+                # 結合文字を除いた末尾が句読点・記号なら句点を追加しない
+                last_char = next(
+                    (char for char in reversed(prev_text) if not unicodedata.category(char).startswith("M")),
+                    "",
+                )
+                separator = (
+                    "。" if last_char and text and unicodedata.category(last_char)[0] not in ("P", "S") else ""
+                )
+                merged[-1] = (merged_start, merged_end, prev_text + separator + text)
+                continue
+        merged.append((start, end, text))
+    return merged
 
 
 def main(input_file):
@@ -44,7 +71,8 @@ def main(input_file):
             )
         )
 
-    progress = config["DEFAULT"].getint(CONFIG_WORK_PROGRESS, 0)
+    # 完了時に進捗を空文字にするため、未設定と同様に最初から処理する
+    progress = int(config["DEFAULT"].get(CONFIG_WORK_PROGRESS, "") or "0")
 
     if progress > 0:
         prev_split_len = config["DEFAULT"].getint(CONFIG_SEG_SPLIT)  # ミリ秒で管理する
@@ -97,12 +125,12 @@ def main(input_file):
     logger.info("発話区間キャッシュファイル：{}".format(os.path.basename(segment_cache_file)))
     cache_mode = "a" if progress > 0 else "w"
 
-    # 認識結果ファイル(whisper)。発話区間から直接出力する
+    # 認識結果ファイル(whisper)。全チャンクの発話区間を連結して出力する
     recognize_result_file = common.getRecognizeResultFileWhisper(input_file)
     logger.info("認識結果ファイル(whisper)：{}".format(os.path.basename(recognize_result_file)))
     audio_file_prefix = common.getSplitAudioFilePrefix(input_file)
 
-    # 途中再開の場合は、キャッシュファイルに残っている過去の区間を読み込んでおく(認識結果のID連番継続のため)
+    # 途中再開の場合は、キャッシュファイルに残っている過去の区間を読み込む
     all_segments = []
     if progress > 0:
         with common.openCsvForReading(segment_cache_file) as f:
@@ -111,9 +139,7 @@ def main(input_file):
                     continue
                 all_segments.append((int(row[0]), int(row[1]), row[2]))
 
-    with common.openCsvForWriting(segment_cache_file, cache_mode) as cache_f, common.openCsvForWriting(
-        recognize_result_file, cache_mode
-    ) as rec_f:
+    with common.openCsvForWriting(segment_cache_file, cache_mode) as cache_f:
         cache_writer = csv.writer(cache_f)
 
         while start_time < duration:
@@ -186,20 +212,7 @@ def main(input_file):
                 cache_writer.writerow([abs_start_ms, abs_end_ms, text])
                 all_segments.append((abs_start_ms, abs_end_ms, text))
 
-                # 認識結果ファイルに出力(話者,ファイル名(mp3),開始時間,長さ,スコア,認識結果)
-                audio_file = "{}{}.mp3".format(audio_file_prefix, len(all_segments))
-                rec_f.write(
-                    '{},{},{},{},{},"{}"\n'.format(
-                        base,
-                        audio_file,
-                        abs_start_ms,
-                        abs_end_ms - abs_start_ms,
-                        0,
-                        text,
-                    )
-                )
             cache_f.flush()
-            rec_f.flush()
 
             start_time += split_len
             index = index + 1
@@ -212,6 +225,13 @@ def main(input_file):
 
             if common.isErrorOccurred():  # 他のスレッドでエラーが起きていたら強制終了する
                 return
+
+    # チャンクをまたぐ発話も連結し、音声の切り出しに使う開始時刻と長さを出力する
+    with common.openCsvForWriting(recognize_result_file) as rec_f:
+        rec_writer = csv.writer(rec_f)
+        for index, (start, end, text) in enumerate(merge_segments(all_segments), start=1):
+            audio_file = "{}{}.mp3".format(audio_file_prefix, index)
+            rec_writer.writerow([base, audio_file, start, end - start, 0, text])
 
     # 終了したことをiniファイルに保存
     common.updateConfig(
