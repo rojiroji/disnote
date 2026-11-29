@@ -183,10 +183,15 @@ def mergeCcfoliaLog(results, personal_data, log_file, recording_start, audio_row
                 "name": name,
                 "displayname": name,
                 "show": "true",
+                "ccfoliaChannels": {},
             }
         row_id_source = "{}|{}|{}".format(name, created_at, ccfolia_counts.get((name, created_at), 0))
         ccfolia_counts[(name, created_at)] = ccfolia_counts.get((name, created_at), 0) + 1
         row_id = "ccfolia_" + hashlib.sha256(row_id_source.encode("utf-8")).hexdigest()
+        # channelNameは行ごとに異なるため、話者ではなく行IDに紐づける
+        channel_name = message.get("channelName")
+        if isinstance(channel_name, str):
+            merged_personal_data[speaker_keys[name]]["ccfoliaChannels"][row_id] = channel_name
         merged_rows.append((
             [speaker_keys[name], "", str(created_at - start_ms), "0", "C", text],
             row_id,
@@ -247,9 +252,13 @@ def buildMergedJavaScript(results, personal_data, project_hash, mixed_mediafile,
                           basedir, mixed_media_ismovie, base_date, row_ids=None,
                           legacy_audio_row_ids=None):
     # JavaScriptの変数部分を作成
-    # HTMLのscript要素内でも文字列がタグとして解釈されないようにする
-    results_json = json.dumps(results, indent=4, ensure_ascii=False).replace("<", "\\u003c")
-    personal_json = json.dumps(personal_data, indent=4, ensure_ascii=False).replace("<", "\\u003c")
+    # HTMLのscript要素内で文字列をタグや改行として解釈させない
+    results_json = json.dumps(results, indent=4, ensure_ascii=False)
+    personal_json = json.dumps(personal_data, indent=4, ensure_ascii=False)
+    for separator in ("<", "\u2028", "\u2029"):
+        escaped = "\\u{:04x}".format(ord(separator))
+        results_json = results_json.replace(separator, escaped)
+        personal_json = personal_json.replace(separator, escaped)
     merged_js = "results = {};\n".format(results_json)
     merged_js += "rowIds = {};\n".format(
         json.dumps(row_ids or [createAudioRowId(row) for row in results], ensure_ascii=False)

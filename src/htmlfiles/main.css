@@ -166,8 +166,25 @@ table td.play, table td.prev, table td.next{
 }
 table td.play{
   width: 15px;
-#  background-image: url("play.png");
+  position: relative;
+}
+/* アイコンだけを薄くして、罫線と行の背景色は変えない */
+table td.play::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-position: center center;
+  background-repeat: no-repeat;
   background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAA1ZJREFUWEfNl1uITlEUx/9rf9NMKSQ8UHJ5GHkUD16IzNNZxwi5RDy5RHniwd2QS0KRIpcnRe5lnHWaMiJePBgeZZRxKR7QuETNNN9Z2vrOtOfMOd93vm+EXefl7HX5tfdae/83Iedobm4eHkVRUxRFy40xjVEUjSGi0dZdVT8bYz5FUdRpjLlqjGlvbW39nic0VTJi5mkANgNYAWBUJfvSfDeAKwBOicjzcj5lAZj5QCn5iJyJk2bfShC7svwzAZj5IYDZNSZOuj0SkTlpsVIBmPkjgDEpDp0A7hBREEXR+7q6ug/Wpq+vb5wxZryq+gAWAGhM8f0kImOT/wcBMHMXgEkJww4A50TkXJ4VYeb1AOw3I2H/WkQmu/8GADDzNQBLE07XRWRZnsRJmzzx+gFKBbfTDaKqLWEY7qsleezjed5eImpJxDgoIr8L8zdAqdUeA+ivdlU9HIbhjqEkdyAOEdF2J5btjlm2RWOA0wA2OgYdIjLzTySPYzDzk0RNnBGRTdTU1DSyoaHhDYCRTsINWQXHzEtV9UsYhnerASwV5lnH52tPT89E8jxvNRFddCa6RGRKVnBnT08Xi8WjbW1tr/OCMPMrAP1doKprLMANIloSByGiC0EQrMsBYE26iWhfEAQn80D4vn9eVdfGtqp6k3zff6qq0x2AeUEQPMgJEJt1ENGeIAjCciC+789V1ftOrmd2Bd4S0QSHamoYhvbESx0ZbRXbXieinUEQvExz9jyvkYheOLneETP/ADAs/lkoFEaUu0orAMRhjojItiSEvdKLxaJtwXj8rBqAmfcD2F1hz/MDVLsFFQCq34JqizADwF5We0VEainCK0S03HE8LiJbswIlAKzy2S8iJ/K0ITMfA7DFKcKrtg0XqeotJ0CniEzNAVDLQWQ7oF8rENFiKlWmPYpdvfc3juLuQqEw8d9fRnap065jADULkeT2pQiTgddxCcIq4H8jSGLiNCU8FGHieV5SiNhUAxRymihNU8R/SpQOUsZZsjxNGVv6LiK6B+BSmiwHsEpV57t3vlMPgxSxnSv3MElTyHnOmzSbzIL+f59mTmHGj9OVCd1YbjW+Arg85Mepm8GK1/r6+mYAC40xUzKe51bz3e7t7W1tb2+3EBXHLwIgyhLsql7ZAAAAAElFTkSuQmCC);
+}
+/* 再生できないココフォリア行は、再生アイコンを無効状態として見せる */
+table td.play.no-audio{
+  cursor: not-allowed;
+}
+table td.play.no-audio::before{
+  opacity: 0.2;
+  filter: grayscale(100%);
 }
 table td.prev{
   width: 10px;
@@ -236,6 +253,8 @@ label span{
 
 div#projectsetting{
   width: 500px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
 }
 table#peopletable td,
 table#peopletable th{

@@ -210,8 +210,8 @@
 				var engine = engines[current];
 				selection_engine[number] = engine;
 
-				$target.attr('title', getEnginName(engine));
-				$target.find('span.engine').text(getEnginName(engine))
+				$target.attr('title', getEnginName(engine, $target.data('ccfoliaChannelName')));
+				$target.find('span.engine').text(getEnginName(engine, $target.data('ccfoliaChannelName')))
 
 				num = 0;
 				for (var i = 0; i < current; i++) {
@@ -288,9 +288,11 @@
 					$currentTd.parent().addClass('current');
 					//console.log(0 + $currentTd.parent().data('time'));
 
-					if (seekOrgMedia) {
-						$("#orgmedia")[0].currentTime = Math.max(0, $currentTd.parent().data('time'));
-						$("#movie")[0].currentTime = Math.max(0, $currentTd.parent().data('time'));
+					// 負のログ時刻を0秒へシークすると、先頭の音声行へ選択が移ってしまう
+					var currentTime = Number($currentTd.parent().data('time'));
+					if (seekOrgMedia && currentTime >= 0) {
+						$("#orgmedia")[0].currentTime = currentTime;
+						$("#movie")[0].currentTime = currentTime;
 					}
 					if ($currentTd.data('filename')) {
 						$("#sound").attr({ "src": $currentTd.data('filename') });
@@ -321,8 +323,8 @@
 
 			// 音声再生
 			function play($td) {
-				changeCurrentTd($td);
 				if (!$td.data('filename')) { return; }
+				changeCurrentTd($td);
 
 				// ファイル名設定
 				$("#sound").attr({ "src": $td.data('filename') });
@@ -371,6 +373,10 @@
 
 				defaultCurrentTd();
 				var currentT = $currentTd.parent().data('time').toFixed(2); // 桁数の違いにより数値の比較がおかしくなることがあるので桁数を揃える
+				// 負時間のログ行を選択中は、対応する音声行がないためメディア追従しない
+				if (Number(currentT) < 0) {
+					return;
+				}
 
 				$targettd = undefined;
 				if (currentT < t) { // オリジナル音源にcurrentTdを追いつかせる
@@ -621,6 +627,7 @@
 				modal: true,
 				title: "プロジェクト設定",
 				closeOnEscape: true,
+				maxHeight: Math.max(200, $(window).height() - 80),
 				close: function (event, ui) { // ダイアログを閉じるときに表示非表示と話者名を変更
 					for (key in personalData) {
 						var pv = personalData[key];
@@ -1148,7 +1155,9 @@
 				$play = $("<td>").addClass("play").attr({ "title": "" }).data('filename', filename).attr({ "id": playTdId }).data('number', i).on("click", function () {
 					play($(this));
 				});
-				if (!filename) { $play.attr("title", "音声なし"); }
+				if (!filename) {
+					$play.addClass("no-audio").attr({ "title": "音声なし", "aria-disabled": "true" });
+				}
 
 				// 候補
 				var rowId = rowIds[i];
@@ -1160,6 +1169,11 @@
 					.append($("<span>").addClass("engine")) // エンジン名
 					.data("rowId", rowId)
 					;
+				var ccfoliaChannels = pv["ccfoliaChannels"] || {};
+				// 行IDごとのチャンネル名をDOMデータに持たせ、任意文字をHTMLへ解釈させない
+				if (Object.prototype.hasOwnProperty.call(ccfoliaChannels, rowId)) {
+					$textTd.data("ccfoliaChannelName", ccfoliaChannels[rowId]);
+				}
 
 
 				// 左矢印
@@ -1224,8 +1238,8 @@
 				$textTd.data('textlen', textlen);
 				$textTd.data('current', current);
 				$textTd.data('engines', engines);
-				$textTd.attr('title', getEnginName(engines[current]));
-				$textTd.find('span.engine').text(getEnginName(engines[current]))
+				$textTd.attr('title', getEnginName(engines[current], $textTd.data('ccfoliaChannelName')));
+				$textTd.find('span.engine').text(getEnginName(engines[current], $textTd.data('ccfoliaChannelName')))
 
 				// ボタンに、いまどの候補を表示しているかを出す
 				$left.attr({ "title": (current + 1) + "/" + textlen });
@@ -1274,7 +1288,7 @@
 			}
 
 			// IDから音声認識エンジン名を返す
-			function getEnginName(engine) {
+			function getEnginName(engine, ccfoliaChannelName) {
 				switch (engine) {
 					case "G": return "Google Speech API";
 					case "W": return "Wit.ai";
@@ -1294,7 +1308,10 @@
 					case "4": return "Whisper(medium\uff1a\u8f9e\u66f8)";
 					case "5": return "Whisper(large\uff1a\u8f9e\u66f8)";
 					case "E": return "[Edit]";
-					case "C": return "ココフォリア";
+					case "C":
+						return typeof ccfoliaChannelName === "string"
+							? "ココフォリア(" + ccfoliaChannelName + ")"
+							: "ココフォリア";
 				}
 				return "";
 			}
@@ -1612,7 +1629,9 @@
 				$hidden = $("<input>").prop("type", "hidden").prop("id", personalId).addClass("person_input").val($input.prop("checked")); // こちらが設定値の本体
 				$checkboxTd = $("<td>").append($("<label>").append($input).append($hidden));
 
-				$filenameTd = $("<td>").append($("<p>").text(pv["orgfile"]).attr({ "title": pv["orgfile"] }).addClass("orgfile"));
+				// ココフォリア話者には実ファイル名ではなく固定の表示名を使う
+				var sourceName = pv["ccfoliaChannels"] ? "ココフォリアログファイル" : pv["orgfile"];
+				$filenameTd = $("<td>").append($("<p>").text(sourceName).attr({ "title": sourceName }).addClass("orgfile"));
 
 				var nameSettingId = "person_namesetting_" + pv["hash"];
 				$nameTd = $("<td>").append($("<input>").attr("id", nameSettingId).prop("type", "input").val(pv["name"])).addClass("name");
