@@ -743,6 +743,10 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel, ccfoliaSetti
       case "error":
         mainWindow.webContents.send('engineError', info.message);
         break;
+      case "recognition_device":
+        // 音声認識で実際に使用するデバイスを進捗画面へ渡す
+        mainWindow.webContents.send('updateRecognitionDevice', info.device);
+        break;
       case "setAudioFileInfo": // 音声ファイル登録
         recfiles.push(info);
         if (info.trackindex > 0) {
@@ -760,7 +764,11 @@ ipcMain.handle('recognizeProject', (event, projectId, whispermodel, ccfoliaSetti
         }
         tableHtml += '<tr class="main"><td colspan="3">最終処理</td>' +
           '<td class="progress"><div class="progress-container"><progress id="progress_last" value="0" max="100"></progress>' +
-          '<div class="custom-text" id="percent_last">0.0%</div></div></td>';
+          '<div class="custom-text" id="percent_last">0.0%</div></div></td></tr>';
+        // 最終処理とデバイス表示の間に罫線を入れる
+        tableHtml += '<tr style="border-top: 1px solid #dedede;"><td colspan="4">' +
+          '<div id="recognition_device" style="font-size: 12px; color: #666;">音声認識デバイス: 判定中</div>' +
+          '</td></tr>';
 
         tableHtml += '</table>';
         mainWindow.webContents.send('checkedAudioFiles', tableHtml);

@@ -52,8 +52,15 @@ def main(input_file):
     global model
 
     logger.info("1. 無音解析開始(faster-whisper) - {}".format(os.path.basename(input_file)))
-    logger.info("Cuda.available:{}".format(torch.cuda.is_available()))
+    cuda_available = torch.cuda.is_available()
+    logger.info("Cuda.available:{}".format(cuda_available))
     func_in_time = time.time()
+
+    # Electron側に実際に使用する音声認識デバイスを通知する
+    device = "cuda" if cuda_available else "cpu"
+    common.logForGui(
+        logger, "recognition_device", input_file, info={"device": device}
+    )
 
     config = common.readConfig(input_file)
     if config["DEFAULT"].get(CONFIG_WORK_KEY) == common.DONE:
@@ -88,7 +95,6 @@ def main(input_file):
 
     # faster-whisperモデル読み込み（読み込みを1回にするためにglobalに保持）
     if model is None:
-        device = "cuda" if torch.cuda.is_available() else "cpu"
         compute_type = "float16" if device == "cuda" else "int8"
         logger.info("faster-whisperモデル読み込み開始：{}({})".format(modelname, device))
         model = WhisperModel(modelname, device=device, compute_type=compute_type)

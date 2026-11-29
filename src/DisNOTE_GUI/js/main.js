@@ -246,6 +246,7 @@ window.addEventListener('load', async (event) => {
   window.api.on("checkedAudioFiles", checkedAudioFiles); // 音声ファイルの進捗テーブルの作成
   window.api.on("updateAudioFileProgress", updateAudioFileProgress); // 音声ファイルの進捗テーブルの更新
   window.api.on("updateLastProgress", updateLastProgress); // 最終処理の進捗テーブルの更新
+  window.api.on("updateRecognitionDevice", updateRecognitionDevice); // 音声認識デバイスの表示更新
   window.api.on("rewriteProjectInfo", rewriteProjectInfo); // プロジェクトの情報を再表示
 
 
@@ -508,6 +509,16 @@ function updateAudioFileProgress(info) {
 function updateLastProgress(progress) {
   document.querySelector(`#progress_last`).value = progress;
   document.querySelector(`#percent_last`).innerText = progress.toFixed(1) + "%";
+}
+
+// 判定結果を進捗画面の「最終処理」の下に表示する
+function updateRecognitionDevice(device) {
+  const labels = { cuda: "CUDA版", cpu: "CPU版" };
+  const deviceLabel = labels[device] || device;
+  const element = document.querySelector("#recognition_device");
+  if (element) {
+    element.innerText = `音声認識デバイス: ${deviceLabel}`;
+  }
 }
 
 /**
