@@ -1039,42 +1039,14 @@ ipcMain.handle('editProject', async (event, projectId) => {
   project.access_time = timeToLocalString(new Date()); // 閲覧時間更新
   writeProjects(); // 更新したのでプロジェクトリスト出力
 
-  // 編集ファイルを探す。 .js から .json のフルパスを取得
+  // 編集ファイルを探す。成果物から.jsonのフルパスを取得
   editFileName = changeExtension(project.result, ".json");
-  // 開くhtmlファイルを探す。 .js から .html のフルパスを取得
-  const dsthtmlfile = changeExtension(project.result, ".html");
+  // 既存HTMLを直接読み込み、metaタグで宣言された文字コードで表示する
+  const resultHtmlFile = path.extname(project.result).toLowerCase() === ".html"
+    ? project.result
+    : changeExtension(project.result, ".html");
 
-  // htmlファイルを作る
-  const srchtmlfile = env.htmldir + "index.html";
-
-  try {
-    // 元になるファイルと認識結果を読み込む
-    const decodedSrcContent = fs.readFileSync(srchtmlfile, 'utf8');
-    const decodedJsContent = fs.readFileSync(project.result, 'utf8');
-
-    // "RESULTS" を認識結果で置換
-    const dstContent = decodedSrcContent.replace('RESULTS', decodedJsContent);
-
-    // 置換結果を書き込み
-    fs.writeFileSync(dsthtmlfile, dstContent, 'utf8');
-
-  } catch (error) {
-    logger.error('An error occurred:', error);
-    return;
-  }
-
-  try {
-    // 画像ファイルなどが入ったディレクトリを編集ファイルと同じフォルダに上書きコピー
-    fs.copySync(env.htmldir + "htmlfiles", path.dirname(dsthtmlfile) + "/htmlfiles");
-    logger.debug('Directory copied successfully.');
-  } catch (err) {
-    logger.error('Error copying directory:', err);
-  }
-
-
-
-
-  mainWindow.loadFile(dsthtmlfile, {
+  mainWindow.loadFile(resultHtmlFile, {
     query: {
       "electron": "true", // 画面遷移 パラメタelectronを指定して、Electronから開いているという情報を渡す
       "existsYmm4TemplateProjectFile": fs.existsSync(ymm4TemplateProjectFile) // YMM4プロジェクトのテンプレートが存在するかどうか（無いと出力できない）
@@ -1122,12 +1094,7 @@ function changeExtension(filepath, toext) {
 function loadEditFile(path) {
   try {
     fs.accessSync(path)
-    return fs.readFileSync(path, 'utf8', (err, data) => {
-      if (err) {
-        throw null
-      }
-      return data
-    });
+    return fs.readFileSync(path, 'utf8');
   } catch (err) {
     logger.error('no file:' + path)
     return null
@@ -1145,7 +1112,7 @@ ipcMain.handle('apiSaveEditFile', async (event, arg) => {
   let data = arg;
   let jsonData = JSON.parse(data);
   try {
-    return fs.writeFile(path, data, (err) => {
+    return fs.writeFile(path, data, 'utf8', (err) => {
       if (err) {
         throw err
       }
