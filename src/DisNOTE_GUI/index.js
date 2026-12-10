@@ -122,6 +122,8 @@ const createWindow = () => {
       // プリロードスクリプトは、レンダラープロセスが読み込まれる前に実行され、
       // レンダラーのグローバル（window や document など）と Node.js 環境の両方にアクセスできます。
       preload: path.join(__dirname, "js/preload.js"),
+      // バックグラウンドでも認識結果の行追加など、レンダラーのタイマーを進める
+      backgroundThrottling: false,
     },
     icon: __dirname + '/favicon.ico'
   });
