@@ -48,8 +48,10 @@ copy /Y "src\DisNOTE_GUI\env.release.json" "%RELEASE_DIR%\resources\app\env.json
 if errorlevel 1 exit /b 1
 
 copy /Y "Readme.txt" "%RELEASE_DIR%\Readme.txt" >nul
-if exist "src\DisNOTE_GUI\gui_licenses.txt" copy /Y "src\DisNOTE_GUI\gui_licenses.txt" "%RELEASE_DIR%\gui_licenses.txt" >nul
-if exist "src\DisNOTE_GUI\licenses_list.txt" copy /Y "src\DisNOTE_GUI\licenses_list.txt" "%RELEASE_DIR%\licenses_list.txt" >nul
+copy /Y "build\licenses\licenses_gui.txt" "%RELEASE_DIR%\licenses_gui.txt" >nul
+if errorlevel 1 exit /b 1
+copy /Y "build\licenses\licenses_python.txt" "%RELEASE_DIR%\licenses_python.txt" >nul
+if errorlevel 1 exit /b 1
 
 if exist "%RELEASE_ZIP%" del /Q "%RELEASE_ZIP%"
 tar.exe -a -c -f "%RELEASE_ZIP%" -C "%RELEASE_ROOT%" "DisNOTE"

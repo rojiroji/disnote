@@ -27,5 +27,9 @@ if not exist "build\gui\DisNOTE-win32-x64\DisNOTE.exe" (
     exit /b 1
 )
 
+if not exist "build\licenses" mkdir "build\licenses"
+py -3 tools\generate_release_licenses.py --gui --node-dir "src\DisNOTE_GUI" --output "build\licenses\licenses_gui.txt"
+if errorlevel 1 exit /b 1
+
 echo GUIのビルドが完了しました。
 exit /b 0

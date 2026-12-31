@@ -29,5 +29,9 @@ if not exist "build\python\DisNOTEEngine\DisNOTEEngine.exe" (
     exit /b 1
 )
 
+if not exist "build\licenses" mkdir "build\licenses"
+"%PYTHON%" tools\generate_release_licenses.py --python --bundle-dir "build\python\DisNOTEEngine" --site-packages "src\.venv\Lib\site-packages" --output "build\licenses\licenses_python.txt"
+if errorlevel 1 exit /b 1
+
 echo Pythonエンジンのビルドが完了しました。
 exit /b 0
