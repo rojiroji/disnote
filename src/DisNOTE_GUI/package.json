@@ -7,7 +7,7 @@
   "scripts": {
     "start": "set ELECTRON_DEBUG=true&electron .",
     "release_start": "electron .",
-    "build_win": "electron-packager ./ DisNOTE --overwrite --platform=win32 arch=x64 --icon=favicon.ico --ignore=\"^/projects.json\" --ignore=\"^/config.json\"  --ignore=\"^/backup/\" --ignore=\"^/log/\" "
+    "build_win": "electron-packager . DisNOTE --overwrite --platform=win32 --arch=x64 --no-asar --icon=favicon.ico --ignore=\"^/projects\\.json$\" --ignore=\"^/config\\.json$\" --ignore=\"^/disnote_cancel$\" --ignore=\"^/env\\.release\\.json$\" --ignore=\"^/backup\" --ignore=\"^/log\" --ignore=\"^/test\" --ignore=\"^/tests\" --ignore=\"^/DisNOTE-win32-x64\" --out=../../build/gui"
   },
   "author": "",
   "license": "ISC",
