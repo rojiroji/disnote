@@ -384,6 +384,22 @@ def getLogger(srcfile):
     return logger
 
 
+# ffmpegをカレントディレクトリ配下から優先して探し、無ければPATHから検索する。
+def getExternalExecutable(name):
+    local_file = os.path.abspath(os.path.join("ffmpeg", "{}.exe".format(name)))
+    if os.path.isfile(local_file):
+        return '"{}"'.format(local_file)
+    return name
+
+
+def getFfmpegCommand():
+    return getExternalExecutable("ffmpeg")
+
+
+def getFfprobeCommand():
+    return getExternalExecutable("ffprobe")
+
+
 # common.pyのlogger
 logger = getLogger(__file__)
 
@@ -410,8 +426,8 @@ def runSubprocess(args):
 def getFileFormat(input_file):
     try:
         res = runSubprocess(
-            'ffprobe.exe -v error -show_streams -print_format json "{}"'.format(
-                input_file
+            '{} -v error -show_streams -print_format json "{}"'.format(
+                getFfprobeCommand(), input_file
             )
         )
         return res.stdout

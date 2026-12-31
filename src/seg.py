@@ -108,8 +108,8 @@ def main(input_file):
     # 音声の長さを取得(ffprobe実行)
     logger.info("音声ファイル読み込み中…")
     res = common.runSubprocess(
-        'ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "{}"'.format(
-            input_file
+        '{} -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "{}"'.format(
+            common.getFfprobeCommand(), input_file
         )
     )
     duration = float(res.stdout.strip()) * 1000  # 再生時間(ミリ秒)
@@ -168,7 +168,8 @@ def main(input_file):
             # ffmpegで分割
             filter_start_time = time.time()
             common.runSubprocess(
-                'ffmpeg -ss {} -t {} -i "{}" -vn -acodec flac -y {}'.format(
+                '{} -ss {} -t {} -i "{}" -vn -acodec flac -y {}'.format(
+                    common.getFfmpegCommand(),
                     transcribe_start_time / 1000,
                     (transcribe_end_time - transcribe_start_time) / 1000,
                     input_file,

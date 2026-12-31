@@ -60,7 +60,7 @@ try:
 
     # ffmpeg起動確認
     try:
-        common.runSubprocess("ffmpeg -h")
+        common.runSubprocess("{} -h".format(common.getFfmpegCommand()))
         logger.info("ffmpeg 実行確認OK")
     except FileNotFoundError as e:
         logger.error(e)
@@ -73,7 +73,7 @@ try:
 
     # ffprobe起動確認
     try:
-        common.runSubprocess("ffprobe -h")
+        common.runSubprocess("{} -h".format(common.getFfprobeCommand()))
         logger.info("ffprobe 実行確認OK")
     except FileNotFoundError as e:
         logger.error(e)
@@ -146,7 +146,8 @@ try:
 
             if os.path.exists(track_filename) == False:
                 common.runSubprocess(
-                    'ffmpeg -i "{}" -map 0:{} -vn  -acodec flac "{}"'.format(
+                    '{} -i "{}" -map 0:{} -vn  -acodec flac "{}"'.format(
+                        common.getFfmpegCommand(),
                         arg_file, stream["index"], track_filename
                     )
                 )

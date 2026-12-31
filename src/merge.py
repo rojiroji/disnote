@@ -102,7 +102,8 @@ def prepareMixedMedia(input_files, arg_files, basedir, basefilename, mixed_media
             logger.info("最終結果ファイル(mp3)出力開始")
             common.logForGui(logger, "merge_mp3")
             common.runSubprocess(
-                'ffmpeg {}  -y -filter_complex "amix=inputs={}:duration=longest:dropout_transition=0:normalize=0" "{}" '.format(
+                '{} {}  -y -filter_complex "amix=inputs={}:duration=longest:dropout_transition=0:normalize=0" "{}" '.format(
+                    common.getFfmpegCommand(),
                     option_input, len(input_files), mixed_mediafile
                 )
             )

@@ -68,7 +68,8 @@ def main(input_file):
         tmp_audio_file = common.getTemporaryFile(input_file, __file__, "mp3")
         try:
             common.runSubprocess(
-                'ffmpeg -i "{}" -ss {:.3f} -t {:.3f} -vn -y "{}"'.format(
+                '{} -i "{}" -ss {:.3f} -t {:.3f} -vn -y "{}"'.format(
+                    common.getFfmpegCommand(),
                     input_file,
                     org_start_time / 1000,
                     length / 1000,
